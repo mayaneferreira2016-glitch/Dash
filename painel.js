@@ -96,21 +96,36 @@ function evo() {
   const prevK = (() => { const [y, m] = hm.split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); })();
   const inPrev = L.filter(x => x.concl && x.concl.slice(0, 7) === prevK).length;
   $('#evoLead').textContent = `Concluídas acumuladas: ${real[lastReal] ?? 0} de ${L.length}. Em ${MES[+prevK.slice(5) - 1]} foram ${inPrev} entregas${inM ? ` e em ${MES[+hm.slice(5) - 1]} já são ${inM}` : ''}. A curva prevista termina em ${mlabel(ms[ms.length - 1])}, quando vence a última ação.`;
+  // ponto de hoje: previsto = prazos até hoje; realizado = concluídas até hoje (não o mês inteiro)
+  const hasToday = hi >= 0, dim = new Date(+hm.slice(0, 4), +hm.slice(5), 0).getDate();
+  const tPos = hasToday ? (hi - 1) + (+hoje.slice(8) / dim) : -1;
+  const planToday = L.filter(x => x.prazo && x.prazo <= hoje).length, realToday = L.filter(x => x.concl && x.concl <= hoje).length;
   const draw = () => {
     const W = box.clientWidth, H = box.clientHeight, ml = 40, mr = 16, mt = 26, mb = 34, iw = W - ml - mr, ih = H - mt - mb, n = ms.length;
-    const max = Math.max(L.length, 1), x = i => ml + (n === 1 ? iw / 2 : i * iw / (n - 1)), y = v => mt + ih - v / max * ih;
+    const max = Math.max(L.length, 1), x = i => ml + (n === 1 ? iw / 2 : Math.max(0, i) * iw / (n - 1)), y = v => mt + ih - v / max * ih;
     const step = Math.max(1, Math.ceil(max / 5 / 10) * 10 || 1);
     let g = '';
     for (let v = 0; v <= max; v += step) g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${ml - 8}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="var(--mut)">${v}</text>`;
     const every = W < 520 ? Math.ceil(n / 5) : Math.ceil(n / 12);
     ms.forEach((m, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 10}" font-size="12" text-anchor="middle" fill="var(--mut)">${mlabel(m)}</text>`; });
-    const path = (arr, upto) => arr.slice(0, upto + 1).map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
-    g += `<path d="${path(plan, n - 1)}" fill="none" stroke="var(--plan)" stroke-width="2" stroke-dasharray="6 5"/>`;
-    if (lastReal >= 0) g += `<path d="${path(real, lastReal)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
-    if (hi >= 0) g += `<line x1="${x(hi)}" x2="${x(hi)}" y1="${mt}" y2="${mt + ih}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${x(hi) + 6}" y="${mt + 12}" font-size="12" fill="var(--ink)">hoje</text>`;
-    if (lastReal >= 0) { const v = real[lastReal]; g += `<circle cx="${x(lastReal)}" cy="${y(v)}" r="5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/><text x="${x(lastReal) - 8}" y="${y(v) - 10}" font-size="13" font-weight="700" text-anchor="end" fill="var(--ink)">${v} concluídas</text>`; }
-    g += `<text x="${x(n - 1)}" y="${y(plan[n - 1]) + 18}" font-size="12" text-anchor="end" fill="var(--mut)">${plan[n - 1]} previstas</text>`;
-    ms.forEach((m, i) => { const w = n > 1 ? iw / (n - 1) : iw; g += `<rect x="${x(i) - w / 2}" y="${mt}" width="${w}" height="${ih}" fill="transparent" data-tip="${esc(mlabel(m))}\nPrevistas acumuladas: ${plan[i]}${i <= lastReal ? `\nConcluídas acumuladas: ${real[i]}\nConcluídas no mês: ${real[i] - (i ? real[i - 1] : 0)}` : ''}"/>`; });
+    const pts = a => a.map(([i, v], k) => `${k ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
+    // previsto: fim de cada mês, com o ponto de hoje inserido no mês corrente
+    const pPlan = [];
+    plan.forEach((v, i) => { if (hasToday && i === hi) pPlan.push([tPos, planToday]); pPlan.push([i, v]); });
+    g += `<path d="${pts(pPlan)}" fill="none" stroke="var(--plan)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    // realizado: fim de cada mês fechado + hoje
+    const lastClosed = hasToday ? hi - 1 : lastReal;
+    const pReal = real.slice(0, lastClosed + 1).map((v, i) => [i, v]);
+    if (hasToday) pReal.push([tPos, realToday]);
+    const endR = pReal[pReal.length - 1];
+    if (pReal.length) g += `<path d="${pts(pReal)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    if (hasToday) {
+      g += `<line x1="${x(tPos)}" x2="${x(tPos)}" y1="${mt}" y2="${mt + ih}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${x(tPos) + 6}" y="${mt + 12}" font-size="12" fill="var(--ink)">hoje ${fmt(hoje).slice(0, 5)}</text>`;
+      g += `<circle cx="${x(tPos)}" cy="${y(planToday)}" r="4" fill="var(--panel)" stroke="var(--plan)" stroke-width="2"/><text x="${x(tPos) + 8}" y="${y(planToday) + 16}" font-size="12" fill="var(--mut)">${planToday} previstas até hoje</text>`;
+    }
+    if (endR) g += `<circle cx="${x(endR[0])}" cy="${y(endR[1])}" r="5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/><text x="${x(endR[0]) - 8}" y="${y(endR[1]) - 10}" font-size="13" font-weight="700" text-anchor="end" fill="var(--ink)">${endR[1]} concluídas</text>`;
+    g += `<text x="${x(n - 1)}" y="${y(plan[n - 1]) + 18}" font-size="12" text-anchor="end" fill="var(--mut)">${plan[n - 1]} previstas no total</text>`;
+    ms.forEach((m, i) => { const w = n > 1 ? iw / (n - 1) : iw; const closed = i <= lastClosed; g += `<rect x="${x(i) - w / 2}" y="${mt}" width="${w}" height="${ih}" fill="transparent" data-tip="${esc(mlabel(m))} (fim do mês)\nPrevistas acumuladas: ${plan[i]}${closed ? `\nConcluídas acumuladas: ${real[i]}\nConcluídas no mês: ${real[i] - (i ? real[i - 1] : 0)}` : (hasToday && i === hi ? `\nAté hoje: ${realToday} concluídas x ${planToday} previstas` : '')}"/>`; });
     svg.innerHTML = g;
   };
   if (!box._ro) { box._ro = new ResizeObserver(() => box._draw && box._draw()); box._ro.observe(box); }
