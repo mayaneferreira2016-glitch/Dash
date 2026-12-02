@@ -124,6 +124,11 @@ details textarea{width:100%;min-height:90px}
 .cmf textarea{width:100%;min-height:90px;resize:vertical}
 .cmf button{justify-self:start}
 .sub{font-size:17px;margin:20px 0 6px;color:var(--ok)}
+.dl{display:block;font-size:12px;color:var(--mut);margin-top:4px;white-space:nowrap;font-weight:600}
+.card .dl{margin-top:0}
+.pn2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--rule)}
+.pn2 a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:6px;color:var(--ok);font-weight:600;text-decoration:none}
+.pn2 a:hover{border-color:var(--ok);background:var(--pan2)}
 .empty{color:var(--mut);padding:14px 0}
 .crit td{font-size:15px}
 .crit td:last-child{white-space:nowrap;font-weight:700;color:var(--ok)}
@@ -175,6 +180,7 @@ function autoTxt(a){if(!a||a.prev===undefined||a.prev===null||a.prev==='')return
 function an(g,m,k){g.an=g.an||{};g.an[m]=g.an[m]||{};g.an[m][k]=g.an[m][k]||{};return g.an[m][k]}
 const dvs=(g,m)=>(g.dv&&g.dv[m])||[];
 function below(g,m){return IND.filter(i=>st(val(g,i.k,m),i.k)==='bad').map(i=>({i,v:val(g,i.k,m)}))}
+function delta(g,k,m){const v=val(g,k,m);if(typeof v!=='number'||m===0)return '';const p=val(g,k,m-1);if(typeof p!=='number')return '';const d=v-p,ref=MES[m-1].toLowerCase();return `<span class="dl">${d===0?'= '+ref:(d>0?'▲ ':'▼ ')+Math.abs(d)+' pts vs '+ref}</span>`}
 const hasData=(g,m)=>IND.some(i=>typeof val(g,i.k,m)==='number');
 function evidBox(){const e=(S.evid&&S.evid[mes])||{};
 if(editing)return `<div class="evd"><b>Evidências dos desvios de FRWOC · ${MESL[mes]}</b><input id="ev-url" data-f="ev" data-c="url" placeholder="Cole o link do painel de FRWOC (https://…)" value="${esc(e.url)}" aria-label="Link das evidências"><input id="ev-nome" data-f="ev" data-c="nome" placeholder="Nome do arquivo" value="${esc(e.nome)}" aria-label="Nome do arquivo de evidências"></div>`;
@@ -197,9 +203,9 @@ const m=mes,com=S.ger.filter(g=>hasData(g,m)),ruins=com.filter(g=>below(g,m).len
 const title=!com.length?`${MESL[m]}/${S.ano}: resultados ainda não lançados`:ruins.length?`${MESL[m]}/${S.ano}: ${ruins.length} de ${com.length} gerências abaixo da meta em algum indicador`:`${MESL[m]}/${S.ano}: todas as gerências na meta`;
 let pior=null;com.forEach(g=>IND.forEach(i=>{const v=val(g,i.k,m);if(typeof v==='number'&&v<S.meta[i.k]&&(!pior||v-S.meta[i.k]<pior.gap))pior={g,i,v,gap:v-S.meta[i.k]}}));
 const atr=S.ger.flatMap(g=>dvs(g,m).map(d=>({g,d})));
-return `<h1>${esc(title)}</h1><p class="lead">Ações concluídas no prazo e Matriz da Liderança por gerência. Azul: na meta; cinza: abaixo da meta. Clique numa gerência para ver o detalhe.</p>
+return `<h1>${esc(title)}</h1><p class="lead">Ações concluídas no prazo e Matriz da Liderança por gerência. Azul: na meta; cinza: abaixo da meta. Abaixo de cada resultado, a variação em relação ao mês anterior. Clique numa gerência para ver o detalhe.</p>
 <div class="scroll"><table class="mx"><thead><tr><th>Gerência</th>${IND.map(i=>`<th>${i.curto}<br><span style="font-weight:400;font-size:13px">meta ${S.meta[i.k]}%</span></th>`).join('')}</tr></thead><tbody>
-${S.ger.map(g=>`<tr><td><a href="#${g.id}">${esc(g.nome)}</a></td>${IND.map(i=>{const v=val(g,i.k,m);return `<td><span class="blk ${st(v,i.k)}">${v===null?'sem dado':esc(fmt(v))}</span></td>`}).join('')}</tr>`).join('')}
+${S.ger.map(g=>`<tr><td><a href="#${g.id}">${esc(g.nome)}</a></td>${IND.map(i=>{const v=val(g,i.k,m);return `<td><span class="blk ${st(v,i.k)}">${v===null?'sem dado':esc(fmt(v))}</span>${delta(g,i.k,m)}</td>`}).join('')}</tr>`).join('')}
 </tbody></table></div>
 <h2>Evolução no ano</h2><div class="chips" role="group" aria-label="Indicador">${IND.map(i=>`<button data-a="evo" data-k="${i.k}" aria-pressed="${evoK===i.k}">${i.curto}</button>`).join('')}</div>
 <div class="scroll"><table class="ev"><thead><tr><th>Gerência</th>${MES.map((n,i)=>`<th${i===m?' style="color:#ffd23f"':''}>${n}</th>`).join('')}</tr></thead><tbody>
@@ -215,10 +221,10 @@ const m=mes,b=below(g,m),inds=IND.filter(i=>!(g.na&&g.na[i.k]));
 const sub=!hasData(g,m)?`Resultados de ${MESL[m].toLowerCase()} ainda não lançados${editing?'':'. Clique em Editar para preencher.'}`:b.length?`${MESL[m]}/${S.ano}: abaixo da meta em ${b.map(x=>`${x.i.curto} (${x.v}%, meta ${S.meta[x.i.k]}%)`).join(' e ')}.`:`${MESL[m]}/${S.ano}: todos os indicadores na meta.`;
 const cell=(i,n)=>{const v=val(g,i.k,n),sel=n===m?' sel':'';if(editing)return `<td class="${sel}"><input id="v-${i.k}-${n}" data-f="ind" data-k="${i.k}" data-m="${n}" value="${v===null?'':esc(v==='-'?'-':v)}" aria-label="${esc(i.curto)} ${MES[n]}" inputmode="decimal"></td>`;return `<td class="${st(v,i.k)}${sel}">${esc(fmt(v))}</td>`};
 const card=i=>{const v=val(g,i.k,m),a=(g.an&&g.an[m]&&g.an[m][i.k])||{},na=g.na&&g.na[i.k];
-const txt=na?'Este indicador não é reportado pela gerência.':(a.txt||autoTxt(a));
+const txt=na?'Este indicador não é reportado pela gerência.':(a.txt&&a.txt.trim().length>1?a.txt:autoTxt(a));
 let body;if(editing&&!na){body=`${i.k!=='ml'?`<div class="pn"><label>Previstas<input id="p-${i.k}" data-f="prev" data-k="${i.k}" type="number" min="0" value="${a.prev??''}"></label><label>No prazo<input id="o-${i.k}" data-f="ok" data-k="${i.k}" type="number" min="0" value="${a.ok??''}"></label></div>`:''}<b>Justificativa</b><textarea id="t-${i.k}" data-f="txt" data-k="${i.k}" placeholder="${esc(autoTxt(a)||'Escreva a justificativa')}">${esc(a.txt||'')}</textarea>`}
 else body=`<b>Justificativa</b><p>${txt?esc(txt):'<span class="meta">Sem justificativa.</span>'}</p>`;
-return `<div class="card"><h3>${esc(i.card||i.nome)}</h3><div class="num ${na?'nil':st(v,i.k)}">${na?'Não reportado':v===null?'–':esc(fmt(v))}</div><span class="meta">meta ${S.meta[i.k]}%</span>${body}</div>`};
+return `<div class="card"><h3>${esc(i.card||i.nome)}</h3><div class="num ${na?'nil':st(v,i.k)}">${na?'Não reportado':v===null?'–':esc(fmt(v))}</div><span class="meta">meta ${S.meta[i.k]}%</span>${na?'':delta(g,i.k,m)}${body}</div>`};
 const L=dvs(g,m);
 const rows=editing?L.map((d,j)=>`<tr>${['c','d','r','p','t'].map(c=>`<td><input id="d-${j}-${c}" data-f="dv" data-i="${j}" data-c="${c}" value="${esc(d[c])}" aria-label="${c}"></td>`).join('')}<td><button class="x" data-a="del" data-i="${j}" aria-label="Remover linha">Remover</button></td></tr>`).join(''):L.map(d=>`<tr><td class="n" data-l="Caso">${esc(d.c)}</td><td data-l="Descrição">${esc(d.d)}</td><td data-l="Responsável">${esc(d.r)}</td><td class="n" data-l="Prazo">${esc(d.p)}</td><td data-l="Tipo">${esc(d.t)}</td></tr>`).join('');
 return `<h1>${esc(g.nome)}</h1><p class="lead">${esc(sub)}</p>
@@ -229,7 +235,7 @@ ${editing?'<p class="meta">Digite o percentual (ex.: 96), "-" quando não houver
 <h2>Detalhes dos desvios · ${MESL[m]}/${S.ano}</h2>${evidBox()}<h3 class="sub">Ações de Incidentes e de Top Priority fora do prazo</h3>
 ${L.length||editing?`<div class="scroll"><table class="dv ${editing?'':'stack'}"><thead><tr><th>Caso nr.</th><th>Descrição</th><th>Responsável (Synergi)</th><th>Prazo</th><th>Tipo</th>${editing?'<th></th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">Nenhuma ação de Incidentes ou de Top Priority fora do prazo neste mês.</p>`}
 ${editing?`<div class="acts"><button data-a="add">Adicionar ação</button><details><summary>Colar linhas do Excel</summary><p class="meta">Uma ação por linha, colunas nesta ordem: Caso nr., Descrição, Responsável, Prazo, Tipo.</p><textarea id="paste"></textarea><button data-a="paste">Adicionar linhas coladas</button></details></div>`:''}
-<div class="note">${editing?`<label for="obs" class="meta">Observação da gerência</label><input id="obs" data-f="obs" value="${esc(g.obs)}">`:esc(g.obs||'')}</div>${comentarios(g)}`}
+${editing||g.obs?`<div class="note">${editing?`<label for="obs" class="meta">Observação da gerência</label><input id="obs" data-f="obs" value="${esc(g.obs)}">`:esc(g.obs)}</div>`:''}${comentarios(g)}${(()=>{const i=S.ger.indexOf(g),pv=S.ger[i-1],nx=S.ger[i+1];return `<nav class="pn2" aria-label="Navegar entre gerências">${pv?`<a href="#${pv.id}">← ${esc(pv.nome)}</a>`:`<a href="#visao-geral">← Visão geral</a>`}${nx?`<a href="#${nx.id}">${esc(nx.nome)} →</a>`:`<a href="#visao-geral">Visão geral →</a>`}</nav>`})()}`}
 
 function render(){
 const r=route(),g=S.ger.find(x=>x.id===r);
@@ -260,7 +266,7 @@ try{S.mesRef=mes;await art.publish(docHTML());editing=false;msg='Salvo.';snap=JS
 catch(err){const c=String((err&&(err.code||err.message))||err);msg=/conflict/.test(c)?'Outra versão foi salva antes; a página foi recarregada.':/not_granted|not_writer/.test(c)?'Você tem acesso apenas de leitura.':'Erro ao salvar: '+c;render()}}});
 function docHTML(){const css=document.getElementById('css').textContent,app=document.getElementById('app').textContent,data=JSON.stringify(S).replace(/</g,'\\u003c');
 return '<!DOCTYPE html>\n<html lang="pt-BR"><head>'+HEAD+'</head><body><style id="css">'+css+'</style><div id="root"></div><script type="application/json" id="data">'+data+'<\/script><script id="app">'+app+'<\/script></body></html>'}
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 render();
 }
 </script></body></html>
