@@ -23,3 +23,13 @@ Substitua `top_priority_2026.csv` mantendo as colunas
 - Ação concluída = coluna `concluido` preenchida; no prazo quando a conclusão é até o prazo.
 - Atrasada = em aberto com prazo anterior à data em que o painel é aberto.
 - Previsto acumulado = ações com prazo até o mês; realizado acumulado = ações concluídas até o mês.
+
+---
+
+# Indicadores Táticos · Pilar Segurança 2026
+
+Reporte mensal por gerência dos indicadores táticos de segurança: Ações de FRWOC, Ações de Incidentes e Ações de Top Priority implementadas no prazo, e Matriz da Liderança. Inclui visão geral do mês, evolução no ano, análise com justificativas e detalhes dos desvios.
+
+**Ver o relatório:** https://mayaneferreira2016-glitch.github.io/Dash/indicadores-taticos/
+
+Os dados ficam embutidos no próprio `indicadores-taticos/index.html` (bloco `<script id="data">`). Esta é uma cópia somente leitura; a versão editável é mantida no Claude.
