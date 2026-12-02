@@ -123,6 +123,7 @@ details textarea{width:100%;min-height:90px}
 .cmf{display:grid;gap:8px;margin-top:12px}
 .cmf textarea{width:100%;min-height:90px;resize:vertical}
 .cmf button{justify-self:start}
+.sub{font-size:17px;margin:20px 0 6px;color:var(--ok)}
 .empty{color:var(--mut);padding:14px 0}
 .crit td{font-size:15px}
 .crit td:last-child{white-space:nowrap;font-weight:700;color:var(--ok)}
@@ -205,7 +206,7 @@ ${S.ger.map(g=>`<tr><td><a href="#${g.id}">${esc(g.nome)}</a></td>${IND.map(i=>{
 ${S.ger.map(g=>`<tr><td>${esc(g.nome)}</td>${MES.map((n,i)=>{const v=val(g,evoK,i);return `<td><span class="blk ${st(v,evoK)}">${v===null?'':esc(fmt(v))}</span></td>`}).join('')}</tr>`).join('')}
 </tbody></table></div>
 <h2>Ações fora do prazo · ${MESL[m]}/${S.ano}</h2>${evidBox()}${atr.length?`<div class="scroll"><table class="dv stack"><thead><tr><th>Área</th><th>Caso nr.</th><th>Descrição</th><th>Responsável (Synergi)</th><th>Prazo</th><th>Tipo</th></tr></thead><tbody>
-${atr.map(({g,d})=>`<tr><td data-l="Área">${esc(g.nome)}</td><td class="n" data-l="Caso">${esc(d.c)}</td><td data-l="Descrição">${esc(d.d)}</td><td data-l="Responsável">${esc(d.r)}</td><td class="n" data-l="Prazo">${esc(d.p)}</td><td data-l="Tipo">${esc(d.t)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">Nenhuma ação fora do prazo lançada para este mês.</p>`}
+${atr.map(({g,d})=>`<tr><td data-l="Área">${esc(g.nome)}</td><td class="n" data-l="Caso">${esc(d.c)}</td><td data-l="Descrição">${esc(d.d)}</td><td data-l="Responsável">${esc(d.r)}</td><td class="n" data-l="Prazo">${esc(d.p)}</td><td data-l="Tipo">${esc(d.t)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">Nenhuma ação de Incidentes ou de Top Priority fora do prazo lançada para este mês.</p>`}
 <h2>Critérios dos indicadores</h2><div class="scroll"><table class="crit stack"><thead><tr><th>Indicador</th><th>Item verificado</th><th>Critério de avaliação</th><th>Meta</th></tr></thead><tbody>
 ${S.criterios.map((c,j)=>`<tr><td data-l="Indicador"><b>${esc(c[0])}</b></td><td data-l="Item">${esc(c[1])}</td><td data-l="Critério">${esc(c[2])}</td><td data-l="Meta">${S.meta[IND[j].k]}%</td></tr>`).join('')}</tbody></table></div>`}
 
@@ -225,7 +226,7 @@ return `<h1>${esc(g.nome)}</h1><p class="lead">${esc(sub)}</p>
 ${inds.map(i=>`<tr><td>${esc(i.nome)}</td>${MES.map((n,j)=>cell(i,j)).join('')}</tr>`).join('')}</tbody></table></div>
 ${editing?'<p class="meta">Digite o percentual (ex.: 96), "-" quando não houver ação, ou deixe em branco.</p>':''}
 <h2>Análise dos resultados · ${MESL[m]}/${S.ano}</h2><div class="cards">${IND.map(card).join('')}</div>
-<h2>Detalhes dos desvios · ${MESL[m]}/${S.ano}</h2>${evidBox()}
+<h2>Detalhes dos desvios · ${MESL[m]}/${S.ano}</h2>${evidBox()}<h3 class="sub">Ações de Incidentes e de Top Priority fora do prazo</h3>
 ${L.length||editing?`<div class="scroll"><table class="dv ${editing?'':'stack'}"><thead><tr><th>Caso nr.</th><th>Descrição</th><th>Responsável (Synergi)</th><th>Prazo</th><th>Tipo</th>${editing?'<th></th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="empty">Nenhuma ação de Incidentes ou de Top Priority fora do prazo neste mês.</p>`}
 ${editing?`<div class="acts"><button data-a="add">Adicionar ação</button><details><summary>Colar linhas do Excel</summary><p class="meta">Uma ação por linha, colunas nesta ordem: Caso nr., Descrição, Responsável, Prazo, Tipo.</p><textarea id="paste"></textarea><button data-a="paste">Adicionar linhas coladas</button></details></div>`:''}
 <div class="note">${editing?`<label for="obs" class="meta">Observação da gerência</label><input id="obs" data-f="obs" value="${esc(g.obs)}">`:esc(g.obs||'')}</div>${comentarios(g)}`}
