@@ -33,3 +33,13 @@ Reporte mensal por gerência dos indicadores táticos de segurança: Ações de 
 **Ver o relatório:** https://mayaneferreira2016-glitch.github.io/Dash/indicadores-taticos/
 
 Os dados ficam embutidos no próprio `indicadores-taticos/index.html` (bloco `<script id="data">`). Esta é uma cópia somente leitura; a versão editável é mantida no Claude.
+
+---
+
+# Eficácia das Ações Estruturantes de FRWOC
+
+App de acompanhamento dos checks de eficácia das ações estruturantes de FRWOC por gerência: eficácia global e entre avaliadas, avanço dos checks, prioridades, lista de ações com filtros e busca, e conciliação com a base do Synergi.
+
+**Ver o app:** https://mayaneferreira2016-glitch.github.io/Dash/eficacia-frwoc/
+
+Cópia somente leitura; a versão editável é mantida no Claude.
