@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Votação secreta</title>
+<meta name="claude:search" content="Página de votação secreta em formato de urna. O organizador cria uma pergunta com opções, as pessoas votam uma vez sem que ninguém veja quem votou em quê, e o resultado fica escondido até o organizador revelar. Parecida com uma enquete anônima ou uma urna de cédulas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sério e claro, como uma eleição bem feita
+   IDEA: urna de cédulas — você deposita a cédula dobrada, ninguém vê
+   PICTURE: urna desenhada com a cédula entrando pela fenda
+   COLOUR and TYPE: azul-tinta dominante, papel branco, amarelo de destaque; Archivo + Inter
+   LAYOUT: faixa azul com título e urna, cédula em coluna única abaixo */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f9,#0d1330);--ink:light-dark(#121833,#eef0fa);--soft:light-dark(#5a6180,#a9aecb);--blue:light-dark(#1d2b64,#16204d);--paper:light-dark(#fff,#18214a);--line:light-dark(#dfe2ee,#2b3566);--acc:#ffd23f;--ok:light-dark(#1d6b45,#6fd8a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit}
+.btn{min-height:44px;padding:10px 20px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+:root .btn{background:light-dark(#1d2b64,#ffd23f);color:light-dark(#fff,#121833)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:clamp(28px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.top p{margin:12px 0 0;color:#c9d0ee;max-width:46ch}
+.urna{width:100%;height:auto}
+.slip{animation:drop 2.4s ease-in-out infinite}
+@keyframes drop{0%,15%{transform:translateY(-34px);opacity:0}35%{opacity:1}70%,100%{transform:translateY(22px);opacity:0}}
+@media(max-width:600px){.top{grid-template-columns:1fr}.urna{max-width:170px}}
+</style>
+<header class="top">
+  <div>
+    <h1 id="ttl">Votação secreta</h1>
+    <p id="sub">Cada pessoa vota uma vez. Ninguém vê quem votou em quê, e o resultado só aparece quando o organizador revelar.</p>
+  </div>
+  <svg class="urna" viewBox="0 0 220 190" aria-hidden="true">
+    <g class="slip"><rect x="86" y="8" width="48" height="58" rx="3" fill="#fff"/><path d="M95 26h30M95 36h22M95 46h26" stroke="#1d2b64" stroke-width="3" stroke-linecap="round"/></g>
+    <path d="M30 70h160l-12 110H42z" fill="#ffd23f"/>
+    <path d="M30 70h160l-4 30H34z" fill="#f0bd1a"/>
+    <rect x="20" y="58" width="180" height="20" rx="5" fill="#fff"/>
+    <rect x="72" y="64" width="76" height="7" rx="3.5" fill="#1d2b64"/>
+    <path d="M178 180l12-110" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+    <text x="110" y="148" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="22" fill="#1d2b64">VOTO</text>
+  </svg>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px;display:grid;gap:24px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
+.card h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:6px}
+.muted{color:var(--soft);font-size:14px;margin:0}
+.opts{display:grid;gap:10px;margin:20px 0}
+.opt{display:flex;gap:14px;align-items:center;min-height:56px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500}
+.opt input{width:22px;height:22px;accent-color:#1d2b64;flex:none}
+.opt:has(input:checked){border-color:light-dark(#1d2b64,#ffd23f);background:light-dark(#eef1fb,#212c5e)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{padding:14px 16px;border-radius:12px;background:light-dark(#e8f5ee,#17372a);color:var(--ok);font-weight:600}
+.err{background:light-dark(#fdecec,#3a1820);color:light-dark(#9b1c1c,#ffb3b3)}
+.count{font-family:Archivo,sans-serif;font-size:44px;font-weight:800;line-height:1}
+</style>
+<main id="app"><div class="card"><p class="muted" id="loading">Carregando a votação…</p></div></main>
+
+<style>
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label{font-weight:600;font-size:15px}
+.field input{min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.optline{display:flex;gap:8px}.optline input{flex:1}
+.x{width:46px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--soft);cursor:pointer;font-size:20px}
+.bars{display:grid;gap:14px;margin:20px 0 8px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:6px}
+.bar .lab span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{height:18px;border-radius:9px;background:light-dark(#eceef5,#222b57);overflow:hidden}
+.fill{height:100%;background:light-dark(#1d2b64,#8fa2ff);border-radius:9px;transition:width .9s ease}
+.bar.win .fill{background:#ffd23f}
+.win-tag{display:inline-block;background:#ffd23f;color:#121833;border-radius:6px;padding:1px 8px;font-size:13px;margin-inline-start:8px}
+.confirm{margin-top:12px;padding:14px;border-radius:12px;border:1.5px dashed var(--line)}
+.note{font-size:13px;color:var(--soft)}
+</style>
+<script>
+{
+// Cole aqui a URL do App da Web do Google Apps Script (termina em /exec). Veja apps-script.gs.
+const SCRIPT_URL = '';
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  sget(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  sset(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} }
+};
+
+let st = null, chosen = null, busy = false, err = '', confirmReveal = false, loaded = false;
+let adminMode = location.hash === '#admin', key = store.sget('votacao_key') || '', keyOk = !!key;
+let draft = {q: '', opts: ['', '']};
+
+function show(html) { app.innerHTML = `<div class="card">${html}</div>`; }
+
+if (!SCRIPT_URL) {
+  show(`<h2>Falta conectar a planilha</h2><p class="muted">Esta página guarda os votos numa planilha Google. Siga os passos do arquivo <strong>apps-script.gs</strong> e cole a URL do App da Web em <strong>SCRIPT_URL</strong> no index.html.</p>`);
+} else {
+  load(); setInterval(() => { if (!busy) load(); }, 5000);
+}
+window.addEventListener('hashchange', () => { adminMode = location.hash === '#admin'; render(); });
+
+async function load() {
+  try {
+    const r = await fetch(SCRIPT_URL, {cache: 'no-store'});
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    st = d; loaded = true; render();
+  } catch (e) {
+    if (!loaded) show(`<p class="msg err">Não foi possível carregar a votação (${esc(e.message || e)}). Verifique a conexão e recarregue.</p>`);
+  }
+}
+
+async function post(body) {
+  const r = await fetch(SCRIPT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+
+function render() {
+  if (!loaded) return;
+  const ae = document.activeElement?.id, pos = document.activeElement?.selectionStart;
+  const poll = st.poll;
+  let h = err ? `<p class="msg err">${esc(err)}</p>` : '';
+  const isAdmin = adminMode && keyOk;
+  if (adminMode && !keyOk) h += loginCard();
+  if (!poll) h += isAdmin ? setupCard() : (adminMode ? '' : `<div class="card"><h2>Nenhuma votação aberta</h2><p class="muted">Aguarde o organizador abrir a votação.</p></div>`);
+  else if (poll.status === 'revealed') h += resultCard(poll);
+  else h += ballotCard(poll);
+  if (isAdmin && poll) h += ownerCard(poll);
+  app.innerHTML = h;
+  if (ae && document.getElementById(ae)) { const el = document.getElementById(ae); el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+}
+
+const plural = n => `${n} ${n === 1 ? 'pessoa já votou' : 'pessoas já votaram'}`;
+
+function loginCard() {
+  return `<form class="card" id="login"><h2>Área do organizador</h2><div class="field" style="margin-top:16px"><label for="key">Senha do organizador</label><input id="key" type="password" autocomplete="current-password"></div><button class="btn" ${busy ? 'disabled' : ''}>Entrar</button></form>`;
+}
+
+function setupCard() {
+  return `<form class="card" id="setup"><h2>Criar votação</h2><p class="muted" style="margin-bottom:20px">Depois de abrir, mande o link desta página (sem o #admin) para os eleitores.</p>
+  <div class="field"><label for="q">Pergunta</label><input id="q" maxlength="200" placeholder="Ex.: Qual será o tema da confraternização?" value="${esc(draft.q)}"></div>
+  <div class="field"><label>Opções</label>${draft.opts.map((o, i) => `<div class="optline"><input id="o${i}" data-i="${i}" maxlength="120" placeholder="Opção ${i + 1}" value="${esc(o)}">${draft.opts.length > 2 ? `<button type="button" class="x" data-del="${i}" aria-label="Remover opção ${i + 1}">×</button>` : ''}</div>`).join('')}</div>
+  <div class="row"><button type="button" class="btn ghost" id="add">+ Opção</button><button class="btn" ${busy ? 'disabled' : ''}>Abrir votação</button></div></form>`;
+}
+
+function ballotCard(p) {
+  if (store.get('votou_' + p.pollId)) return `<div class="card"><h2>${esc(p.question)}</h2><p class="msg" style="margin-top:16px">Seu voto foi depositado na urna. O resultado aparece aqui quando o organizador revelar.</p><p class="muted" style="margin-top:14px">${plural(st.total)}.</p></div>`;
+  return `<div class="card"><h2>${esc(p.question)}</h2><p class="muted">Escolha uma opção. Seu voto é secreto e não pode ser alterado depois.</p>
+  <div class="opts" role="radiogroup">${p.options.map(o => `<label class="opt"><input type="radio" name="v" value="${esc(o.id)}" ${chosen === o.id ? 'checked' : ''}>${esc(o.label)}</label>`).join('')}</div>
+  <div class="row"><button class="btn" id="vote" ${!chosen || busy ? 'disabled' : ''}>Confirmar voto</button><span class="muted">${plural(st.total)}</span></div></div>`;
+}
+
+function resultCard(p) {
+  const total = st.total || 0;
+  const rows = p.options.map(o => ({...o, n: st.counts?.[o.id] || 0})).sort((a, b) => b.n - a.n);
+  const top = rows[0]?.n || 0, tie = rows.filter(r => r.n === top).length > 1;
+  return `<div class="card"><p class="muted">Resultado</p><h2>${esc(p.question)}</h2>
+  <div class="bars">${rows.map(r => { const pc = total ? Math.round(r.n / total * 100) : 0; const w = top > 0 && r.n === top; return `<div class="bar ${w ? 'win' : ''}"><div class="lab"><span>${esc(r.label)}${w ? `<span class="win-tag">${tie ? 'Empate' : 'Vencedor'}</span>` : ''}</span><span>${r.n} ${r.n === 1 ? 'voto' : 'votos'} · ${pc}%</span></div><div class="track"><div class="fill" style="width:${pc}%"></div></div></div>`; }).join('')}</div>
+  <p class="muted">${total} ${total === 1 ? 'voto no total' : 'votos no total'}.</p></div>`;
+}
+
+function ownerCard(p) {
+  if (p.status === 'revealed') return `<div class="card"><h2>Organizador</h2><p class="muted" style="margin-bottom:16px">O resultado está visível para todos.</p><button class="btn ghost" id="new">Nova votação</button></div>`;
+  return `<div class="card"><h2>Organizador</h2><p class="muted">A contagem por opção fica escondida até a revelação, inclusive para você.</p>
+  <div class="row" style="margin:18px 0"><span class="count">${st.total}</span><span>${st.total === 1 ? 'voto na urna' : 'votos na urna'}</span></div>
+  ${confirmReveal ? `<div class="confirm"><p style="margin:0 0 12px"><strong>Encerrar e revelar?</strong> A votação fecha e todos passam a ver o resultado.</p><div class="row"><button class="btn" id="reveal-yes" ${busy ? 'disabled' : ''}>Sim, revelar agora</button><button class="btn ghost" id="reveal-no">Cancelar</button></div></div>` : `<div class="row"><button class="btn" id="reveal">Encerrar e revelar resultado</button><button class="btn ghost" id="new">Descartar e criar outra</button></div>`}</div>`;
+}
+
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') draft.q = t.value;
+  else if (t.dataset.i != null) draft.opts[+t.dataset.i] = t.value;
+});
+app.addEventListener('change', e => { if (e.target.name === 'v') { chosen = e.target.value; render(); } });
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'setup') createPoll();
+  if (e.target.id === 'login') login($('#key').value);
+});
+app.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'add') { draft.opts.push(''); render(); document.getElementById('o' + (draft.opts.length - 1))?.focus(); }
+  else if (t.dataset.del != null) { draft.opts.splice(+t.dataset.del, 1); render(); }
+  else if (t.id === 'vote') castVote();
+  else if (t.id === 'reveal') { confirmReveal = true; render(); }
+  else if (t.id === 'reveal-no') { confirmReveal = false; render(); }
+  else if (t.id === 'reveal-yes') run(async () => { st = await post({action: 'reveal', key}); confirmReveal = false; });
+  else if (t.id === 'new') run(async () => { st = await post({action: 'reset', key}); });
+});
+
+async function run(fn) {
+  if (busy) return; busy = true; err = ''; render();
+  try { await fn(); } catch (e) { err = 'Não deu certo: ' + (e?.message || e); }
+  busy = false; render();
+}
+
+function login(k) {
+  run(async () => {
+    try { await post({action: 'check', key: k}); }
+    catch (e) { keyOk = false; throw e; }
+    key = k; keyOk = true; store.sset('votacao_key', k);
+  });
+}
+
+function createPoll() {
+  const q = draft.q.trim(), opts = draft.opts.map(s => s.trim()).filter(Boolean);
+  if (!q || opts.length < 2) { err = 'Escreva a pergunta e pelo menos duas opções.'; render(); return; }
+  run(async () => { st = await post({action: 'create', key, question: q, options: opts}); draft = {q: '', opts: ['', '']}; });
+}
+
+function castVote() {
+  const p = st.poll; if (!chosen || !p || store.get('votou_' + p.pollId)) return;
+  run(async () => {
+    st = await post({action: 'vote', pollId: p.pollId, opt: chosen});
+    store.set('votou_' + p.pollId, '1');
+  });
+}
+}
+</script>
+</body>
+</html>
