@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist de homologação ambiental</title>
+<meta name="claude:search" content="Aplicativo de checklist para homologação ambiental de empresas proponentes à destinação final de resíduos, em cinco passos: pré-homologação, avaliação documental, avaliação de campo, painel visual com gráficos e matriz de risco, e parecer. A pessoa marca cada requisito como atende, não atende ou não aplica, vê o grau de risco e a qualificação calculados pelos pesos Obrigatório, Importante e Recomendável, e gera um parecer técnico ao final. Funciona como uma planilha de auditoria de fornecedores transformada em app, com faixa escura no topo, painel de resultado colorido e índice de seções.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0c1014);--pn:light-dark(#ffffff,#161c23);--ink:light-dark(#101418,#eef1f4);--sl:light-dark(#5a6571,#a3adb8);--ln:light-dark(#e1e5ea,#28313b);--soft:light-dark(#eef1f4,#1d252e);--dk:#101418;--yel:#ffd84a;--ok:light-dark(#15803d,#4ade80);--okb:light-dark(#e6f4ea,#12301f);--bad:light-dark(#c42d1c,#ff7a68);--badb:light-dark(#fdecea,#3a1713);--na:light-dark(#6b7680,#8e98a3);--nab:light-dark(#eef0f2,#232b33);--mid:light-dark(#a35c00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--pn);border-radius:10px;min-height:42px;padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--sl)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+input,select,textarea{font-size:16px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);padding:9px 12px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.muted{color:var(--sl)}.small{font-size:13px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--dk);color:#fff;padding:18px 0 64px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{flex:none}
+.brand h1{font-size:clamp(20px,2.6vw,26px);font-weight:800}
+.brand .sub{font-size:13px;color:#aab4bf}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acts select{width:auto;max-width:260px;background:#1d252e;color:#fff;border-color:#33404c}
+.acts button{background:transparent;color:#fff;border-color:#3a4652}
+.acts button:hover{border-color:#fff}
+.acts .new{background:var(--yel);color:#101418;border-color:var(--yel)}
+.save{font-size:13px;color:#aab4bf;min-width:90px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffd84a"/><path d="M13 23l6 6 12-14" fill="none" stroke="#101418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>Homologação ambiental</h1><div class="sub">Qualificação de proponentes à destinação final de resíduos · Albras · Ago/2024</div></div>
+  </div>
+  <div class="acts">
+    <select id="evList" aria-label="Avaliação aberta"></select>
+    <button id="btnNew" class="new">+ Nova avaliação</button>
+    <button id="btnExport">Exportar Excel</button>
+    <button id="btnDel">Excluir</button>
+    <span id="saveSt" class="save"></span>
+  </div>
+</div></header>
+
+<style>
+.lift{margin-top:-44px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:16px}
+.meta label{font-size:13px;color:var(--sl);font-weight:600;display:grid;gap:4px}
+@media(max-width:600px){.meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px}.meta label:nth-child(-n+3){grid-column:1/-1}}
+</style>
+<section class="wrap lift"><div class="card meta" id="meta">
+  <label>Empresa proponente<input id="m_empresa" placeholder="Razão social"></label>
+  <label>CNPJ<input id="m_cnpj" placeholder="00.000.000/0000-00"></label>
+  <label>Atividade / tipo de destinação<input id="m_atividade" placeholder="Ex.: aterro classe I"></label>
+  <label>Avaliador(a)<input id="m_avaliador"></label>
+  <label>Data da avaliação<input id="m_data" type="date"></label>
+</div></section>
+
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
+.verdict{border-radius:16px;padding:22px 24px;background:var(--yel);color:#101418;display:flex;flex-direction:column;gap:6px}
+.verdict[data-q=ok]{background:#15803d;color:#fff}.verdict[data-q=bad]{background:#c42d1c;color:#fff}
+.verdict .lab{font-size:13px;font-weight:700;opacity:.85}
+.verdict .q{font-size:clamp(30px,4.4vw,44px);font-weight:800;line-height:1.02}
+.verdict .chip{align-self:flex-start;font-weight:800;font-size:13px;border-radius:20px;padding:3px 10px;background:rgba(0,0,0,.14)}
+.verdict .r{font-weight:600;font-size:15px}
+.warn{font-size:14px;color:var(--mid);font-weight:600;padding:10px 4px 0}
+.pre{margin-top:12px;padding:14px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pre strong{font-size:18px}
+.kpis{padding:18px 18px 12px}
+.kh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.kh h2{font-size:17px;font-weight:800}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;min-height:36px;padding:5px 12px;font-size:14px;border-radius:8px}
+.seg button[aria-pressed=true]{background:var(--pn);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--ln)}
+.krow .t{font-weight:800}.krow .d{font-size:13px;color:var(--sl)}
+.krow .v{font-size:26px;font-weight:800;text-align:right;line-height:1}
+.krow .bar{grid-column:1/-1;height:10px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden;margin-top:6px}
+.krow .bar i{display:block;height:100%;border-radius:6px}
+.krow .bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.rk{font-weight:800;font-size:12px;padding:2px 9px;border-radius:20px;display:inline-block;margin-left:6px;vertical-align:2px}
+.rk.Alto{background:#c42d1c;color:#fff}.rk.Médio{background:#f59e0b;color:#101418}.rk.Baixo{background:var(--yel);color:#101418}.rk.Controlado{background:#15803d;color:#fff}
+.knote{font-size:12px;color:var(--sl);margin:6px 0 0}
+</style>
+<section class="wrap dash">
+  <div>
+    <div class="verdict" id="verdict"><div class="lab" id="vLab">Grau de qualificação</div><div class="q" id="vQ">—</div><span class="chip" id="vChip"></span><div class="r" id="vR"></div></div>
+    <div class="warn" id="vWarn"></div>
+    <div class="card pre"><div><div class="small muted">Pré-homologação</div><strong id="preQ">—</strong></div><div class="small muted" id="preTxt"></div></div>
+  </div>
+  <div class="card kpis">
+    <div class="kh"><h2>Atendimento por requisito</h2>
+      <div class="seg" id="scope" role="group" aria-label="Escopo do resultado">
+        <button data-sc="completo" aria-pressed="true">Completo</button><button data-sc="doc" aria-pressed="false">Documental</button><button data-sc="campo" aria-pressed="false">Campo</button>
+      </div></div>
+    <div id="resBody"></div>
+    <p class="knote">Faixas da Metodologia (% não atendido): Obrigatório &gt;20% alto, 11–20% médio, 1–10% baixo · Importante &gt;40%, 21–40%, 1–20% · Recomendável &gt;50%, 31–50%, 1–30% · 0% controlado. O traço marca o limite do risco alto. Itens pendentes contam como não atendidos.</p>
+  </div>
+</section>
+
+<style>
+.steps{position:sticky;top:0;z-index:6;background:var(--bg);margin-top:20px;border-bottom:1px solid var(--ln)}
+.steps .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:10px;padding-bottom:10px}
+.steps button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;padding:8px 12px;border-radius:12px;background:var(--pn)}
+.steps button[aria-selected=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.steps .n{grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--soft)}
+.steps button[aria-selected=true] .n{background:var(--ink);color:var(--bg)}
+.steps .n.done{background:#15803d;color:#fff}
+.steps .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps .pg{font-size:12px;color:var(--sl);display:flex;gap:6px;align-items:center}
+.steps .pg i{flex:1;height:4px;background:var(--soft);border-radius:3px;overflow:hidden;display:block}
+.steps .pg i b{display:block;height:100%;background:var(--ok)}
+@media(max-width:700px){.steps .nm .lg{display:none}.steps .nm .sh2{display:inline!important}.steps .wrap{gap:4px}.steps button{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:6px 4px}.steps .n{grid-row:auto}.steps .nm{font-size:12px}.steps .pg{display:none}}
+</style>
+<nav class="steps" aria-label="Etapas"><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<style>
+.body{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+@media(max-width:900px){.body{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+.side{position:sticky;top:84px;padding:10px;max-height:calc(100vh - 100px);overflow:auto}
+.side h3{font-size:12px;color:var(--sl);font-weight:700;padding:6px 8px}
+.side a{display:block;padding:7px 8px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px;font-weight:600}
+.side a:hover{background:var(--soft)}
+.side a span{display:flex;justify-content:space-between;gap:8px}
+.side a em{font-style:normal;color:var(--sl);font-weight:500;font-size:12px;white-space:nowrap}
+.side a i{display:block;height:3px;background:var(--soft);border-radius:2px;margin-top:4px;overflow:hidden}
+.side a i b{display:block;height:100%;background:var(--ok)}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fbar .seg{background:var(--pn);border:1px solid var(--ln)}
+.fbar .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fbar input{max-width:300px;flex:1 1 200px}
+.sec{margin:0 0 18px;overflow:hidden;scroll-margin-top:90px}
+.sh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--ln)}
+.sh h3{font-size:17px;font-weight:800}
+.sh .cnt{font-size:13px;color:var(--sl);font-weight:600;margin-left:8px}
+.sh button{min-height:36px;font-size:13px;padding:5px 12px}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px 14px;padding:14px 16px 14px 12px;border-top:1px solid var(--ln);border-left:4px solid transparent}
+.sh+.it{border-top:0}
+.it[data-s=A]{border-left-color:var(--ok)}.it[data-s=N]{border-left-color:var(--bad);background:var(--badb)}.it[data-s=X]{border-left-color:var(--na)}.it[data-s=X] .desc{color:var(--sl)}
+@media(max-width:720px){.it{grid-template-columns:48px minmax(0,1fr)}.it .opts{grid-column:1/-1}}
+.cod{font-weight:800;font-size:15px}
+.tp{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-top:4px;background:var(--soft);color:var(--sl)}
+.tp.O{background:var(--ink);color:var(--bg)}.tp.I{background:var(--yel);color:#101418}
+.desc{font-size:15px;font-weight:500}
+.opts{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px;align-self:start}
+.opts button{border:0;background:transparent;min-height:38px;font-size:14px;padding:5px 12px;border-radius:8px;color:var(--sl)}
+.opts button:hover{background:var(--pn);color:var(--ink)}
+.opts button[data-s=A][aria-pressed=true]{background:var(--ok);color:#fff}
+.opts button[data-s=N][aria-pressed=true]{background:var(--bad);color:#fff}
+.opts button[data-s=X][aria-pressed=true]{background:var(--na);color:#fff}
+.obs{grid-column:2/-1;font-size:14px;min-height:38px;resize:none;overflow:hidden;padding:7px 12px;background:transparent;border-style:dashed}
+.obs:focus,.obs.has{border-style:solid;background:var(--pn)}
+@media(max-width:720px){.obs{grid-column:1/-1}}
+.sug{grid-column:2/-1;border-left:4px solid var(--yel);background:var(--soft);padding:8px 12px;border-radius:6px;font-size:14px;display:grid;gap:6px}
+.sug .acts2{display:flex;gap:6px;flex-wrap:wrap}.sug .acts2 button{min-height:34px;font-size:13px;padding:4px 10px}
+.empty{padding:40px;text-align:center;color:var(--sl)}
+</style>
+<div class="wrap body" id="evalView">
+  <aside class="card side" aria-label="Seções"><h3>SEÇÕES</h3><div id="nav"></div></aside>
+  <main>
+    <div class="fbar" role="group" aria-label="Filtros">
+      <div class="seg" id="fbar">
+        <button data-f="all" aria-pressed="true">Todos</button>
+        <button data-f="pend" aria-pressed="false">Pendentes</button>
+        <button data-f="N" aria-pressed="false">Não atende</button>
+      </div>
+      <input id="q" type="search" placeholder="Buscar requisito…" aria-label="Buscar requisito">
+    </div>
+    <div id="items"></div>
+  </main>
+</div>
+
+<style>
+.par{margin-top:18px;padding:22px}
+.par .tp2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.par h2{font-size:24px;font-weight:800}
+.par textarea{min-height:560px;font-size:15px;line-height:1.65;resize:vertical;padding:18px 20px}
+.par .btns{display:flex;gap:8px;flex-wrap:wrap}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<style>
+.pan{display:grid;gap:16px;margin-top:18px}
+.pan .card{padding:18px 20px}
+.pan h2{font-size:18px;font-weight:800}
+.pan .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sl)}
+.lgd span{display:inline-flex;gap:6px;align-items:center}.lgd i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.c-A{background:var(--ok)}.c-N{background:var(--bad)}.c-X{background:light-dark(#aab3bc,#5f6a75)}.c-P{background:var(--soft);box-shadow:inset 0 0 0 1px var(--ln)}
+.sb{display:grid;grid-template-columns:minmax(90px,180px) minmax(0,1fr) 52px;gap:4px 12px;align-items:center;padding:7px 0}
+.sb .nm{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.sb .pc{font-weight:800;text-align:right;font-size:15px}
+.st{display:flex;gap:2px;height:22px}
+.st i{display:block;height:100%;border-radius:4px;font-style:normal;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:22px;overflow:hidden;cursor:default}
+.st i.c-P,.st i.c-X{color:var(--ink)}
+@media(max-width:600px){.sb{grid-template-columns:minmax(0,1fr) 48px}.sb .st{grid-column:1/-1;grid-row:2}}
+.mx{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;font-size:12px}
+.mx div{padding:8px 4px;text-align:center;border-radius:6px}
+.mx .h{font-weight:700;color:var(--sl);background:none}
+.mx .cell{font-weight:800;font-size:12px;min-height:46px;display:grid;place-items:center}
+.mx .ab{display:none}@media(max-width:600px){.mx{font-size:11px;gap:3px}.mx .fl{display:none}.mx .ab{display:inline}.mx .h{padding:4px 2px}}
+.mx .cell.me{outline:3px solid var(--ink);outline-offset:1px;position:relative}
+.mx .cell.me::after{content:'você';position:absolute;top:-9px;right:-6px;background:var(--ink);color:var(--bg);font-size:10px;padding:0 5px;border-radius:8px}
+.lv-MA{background:#7f1d1d;color:#fff}.lv-A{background:#c42d1c;color:#fff}.lv-M{background:#f59e0b;color:#101418}.lv-B{background:#ffd84a;color:#101418}.lv-C{background:#15803d;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{border:1px solid var(--ln);border-radius:12px;padding:12px}
+.tile b{display:block;font-size:30px;line-height:1;font-weight:800}
+.tile.O b{color:var(--bad)}
+.ncl{display:grid;gap:6px;max-height:420px;overflow:auto}
+.ncl button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;font-weight:500;padding:10px 12px;border-left:4px solid var(--bad);background:var(--badb)}
+.ncl button strong{grid-row:1/3}.ncl button small{color:var(--sl);font-size:13px}
+.nasec{font-size:13px;color:var(--sl);margin-top:8px}
+</style>
+<section class="wrap pan" id="panView" hidden>
+  <div class="card">
+    <div class="hd"><h2>Andamento por etapa</h2><div class="lgd"><span><i class="c-A"></i>Atende</span><span><i class="c-N"></i>Não atende</span><span><i class="c-X"></i>Não aplica</span><span><i class="c-P"></i>Pendente</span></div></div>
+    <div id="pStages"></div>
+  </div>
+  <div class="hd" style="margin:0"><h2 style="font-size:20px">Análise do escopo</h2>
+    <div class="seg" id="pscope" role="group" aria-label="Escopo da análise"><button data-sc="completo" aria-pressed="true">Completo</button><button data-sc="doc" aria-pressed="false">Documental</button><button data-sc="campo" aria-pressed="false">Campo</button></div></div>
+  <div class="pgrid">
+    <div class="card"><div class="hd"><h2>Atendimento por seção</h2><span class="small muted">% atende sobre os itens aplicáveis · ordenado pelo pior</span></div><div id="pSecs"></div><div class="nasec" id="pNA"></div></div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card"><div class="hd"><h2>Matriz de risco</h2><span class="small muted" id="pMxTxt"></span></div><div class="mx" id="pMx"></div><p class="small muted" style="margin:8px 0 0">Linhas: risco dos itens Importantes · Colunas: risco dos Obrigatórios.</p></div>
+      <div class="card"><div class="hd"><h2>Não conformidades</h2></div><div class="tiles" id="pTiles"></div><div class="ncl" id="pNC"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="parView" hidden><div class="card par" id="parecer">
+  <div class="tp2">
+    <div><h2>Parecer técnico</h2><div class="small muted" id="parNote">Gere o parecer depois de concluir a avaliação. Ele usa suas marcações e observações, e você pode editar o texto.</div></div>
+    <div class="btns"><button id="btnPar" class="pri">Gerar parecer</button><button id="btnCopy">Copiar</button></div>
+  </div>
+  <textarea id="parTxt" aria-label="Texto do parecer" placeholder="O parecer aparece aqui."></textarea>
+</div></section>
+
+<style>
+footer{margin-top:36px;padding:22px 0 44px;border-top:1px solid var(--ln)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;font-size:14px}
+.legend div{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;border-top:4px solid var(--c)}
+</style>
+<footer class="wrap">
+  <div class="legend">
+    <div style="--c:#c42d1c"><strong>Muito alto · Não qualificada</strong><br>Verificar potencial estratégico e desenvolver plano de ação para redução do risco, se aplicável.</div>
+    <div style="--c:#f59e0b"><strong>Alto · Qualificada com restrições</strong><br>Verificar potencial estratégico, desenvolvimento a médio prazo e visitas frequentes.</div>
+    <div style="--c:#ffd84a"><strong>Médio / Baixo · Qualificada com restrições</strong><br>Desenvolver plano de ação e fazer visitas regulares.</div>
+    <div style="--c:#15803d"><strong>Controlado · Qualificada</strong><br>Parceria imediata.</div>
+  </div>
+  <p class="small muted">Pré-homologação: qualquer item obrigatório marcado “não atende” torna a proponente não qualificada.</p>
+</footer>
+
+<script>
+{
+const DATA={"pre":[{"n":"LEGAL E REGULATÓRIO","i":[["1.1","Cartão do CNPJ","P","O"],["1.2","Licenças Ambientais (LO): Válidas ou com protocolos dentro do prazo legal (120 dias antes do vencimento da LO)","P","O"],["1.3","Comprovação do atendimento às condicionantes e demais obrigações e legislações ambientais atreladas às Licenças","P","O"],["1.4","Alvará ou Licença de Funcionamento expedida pela Prefeitura Municipal","P","O"],["1.5","Alvará de Instalação e Registro de Depósitos de Combustível e Inflamável ou AVCB (Auto de Vistoria do Corpo de Bombeiros)","P","O"],["1.6","Certidão Negativa de Débito Ambiental - IBAMA","P","O"],["1.7","Cadastro Técnico Federal do IBAMA","P","O"],["1.8","Cadastro no SINIR","P","O"]]},{"n":"TRANSPORTE (Se aplicável)","i":[["2.1","Seguro ambiental (Em caso de transporte de produtos perigosos)","P","O"],["2.2","PAE - Plano de Atendimento a Emergências","P","O"],["2.3","Autorização Ambiental para o Transporte Interestadual de Produtos Perigoso","P","O"]]},{"n":"OUTROS","i":[["3.1","Registro da ANP para o armazenamento de combustíveis com capacidade para 15 m³ ou superior (se aplicável)","P","O"],["3.2","Alvará da ANVISA (somente para resíduos destinados como RSS, se aplicável)","P","O"]]}],"completo":[{"n":"LEGAL E REGULATÓRIO","i":[["1.1","Cartão do CNPJ","D","O"],["1.2","Licenças Ambientais com condicionantes (Prévia, Instalação, Operação), Autorização de Funcionamento ou Certificado de Dispensa de Licenciamento Ambiental.","D","O"],["1.3","Alvará ou Licença de Funcionamento expedida pela Prefeitura Municipal","D","O"],["1.4","Cópia do Cadastro Técnico Federal - CTF IBAMA","D","O"],["1.5","Cadastro estadual de atividades potencialmente poluidoras.","D","O"],["1.6","Certidão Negativa de Débito Ambiental - IBAMA","D","O"],["1.7","Certidão Negativa de Débito Ambiental - Órgão Licenciador (estadual / municipal), caso emita.","D","O"],["1.8","AVCB (Auto de Vistoria do Corpo de Bombeiros)","D","O"],["1.9","Registro de Responsabilidade Técnica pela Unidade","D","O"],["1.10","Certidão de Uso e Ocupação do Solo - Prefeitura Municipal","D","I"],["1.11","Informações sobre o número de funcionários, frota, quantidade e qualidade de equipamentos.","D","I"],["1.12","Autos de Inspeção, Infração e multas aplicadas pelo orgão ambiental.","D","O"],["1.13","Alvará da Vigilância Sanitária","D","O"],["1.14","MCEs ou Descrição do Processo Industrial apresentado nos pedidos de licenciamento (atuais e antigos)","D","I"],["1.15","Informações sobre o histórico de uso tais como: data de ocupação, data de compra, evolução e alteração das operações ao longo dos anos, fotografias antiga da área e/ou plantas antigas da área.","D","R"],["1.16","Lista de insumos, matérias primas e produtos utilizados desde o ínicio das operações.","D","I"],["1.17","Laudos originais de análises laboratóriais tais como: efluentes tratados, emissões atmosféricas e classificação de resíduos sólidos.","D","I"],["1.18","Planta Baixa do site com layout atualizado incluindo rede de esgoto, rede de drenagem, tubulações e localização de tanques aéreos e enterrados.","D","I"],["1.19","A empresa possui Cadastro Ambiental Rural (CAR) caso o imóvel esteja situado em zona rural?","D","O"],["1.20","Alvará de Instalação e Registro de Depósitos de Combustível e Inflamável","D","O"],["1.21","Alvará para Uso, Transporte e Armazenamento de Produtos Controlados para Fins Industriais - Polícia Federal","D","O"],["1.22","Licença para Uso, Transporte e Armazenamento de Substâncias Químicas Controladas pelo Ministério do Exército","D","O"],["1.23","Licença da Polícia Civíl Estadual para Uso, Transporte e Armazenamento de produtos químicos.","D","O"],["1.24","Registro no órgão florestal para uso de produtos e subprodutos florestais.","D","O"]]},{"n":"LABORATÓRIO","i":[["2.1","O laboratório apresenta housekeeping sistematizado?","C","R"],["2.2","O laboratório possui programa de controle e garantia de qualidade?","C","I"],["2.3","O laboratório analisa o resíduo gerado na própria unidade?","C","R"],["2.4","O resultado analítico de amostras de resíduo são entregues referenciados pelo número do manifesto?","C","I"]]},{"n":"STAKEHOLDERS","i":[["3.1","Os compromissos provenientes de reclamações da comunidade, acordos com Ministério Público, órgãos ambientais licenciadores, outros órgãos federais, estaduais e/ou municipais estão sendo cumpridos?","D","O"],["3.2","Apresentou identificação de impactos sociais e respectivas ações de mitigação desses impactos?","D","O"],["3.3","O EIV da empresa contempla todos os aspectos que o empreendimento gera na área onde está implantado?","D","I"],["3.4","Apresentou programas/iniciativas executadas anteriormente, incluindo, principais entregas e principais desafios na área de Responsabilidade Social, bem como ações realizadas para enfrentá-los?","D","R"],["3.5","Possui uma área, departamento ou empregado específico responsável para planejar e executar iniciativas de Responsabilidade Social?","C","I"],["3.6","A avaliação de SSI indica preocupações?","C","I"]]},{"n":"EMISSÕES ATMOSFÉRICAS","i":[["4.1","São realizados, periódica ou continuamente, os monitoramentos das emissões atmosféricas e a eficiência do tratamento?","D","I"],["4.2","A empresa possui controle e monitoramento de ruído e vibração?","D","I"],["4.3","A empresa monitora a qualidade do ar em suas instalações?","D","I"],["4.4","A empresa possui sistemas de controle das emissões atmosféricas, compatíveis com a criticidade de seu processo?","C","I"],["4.5","A empresa possui tratamento compatível com tipo de emissões atmosférica existente?","C","I"],["5.1","São realizados, periódica ou continuamente, os monitoramentos do lançamento de efluentes e a eficiência do tratamento?","D","I"]]},{"n":"EFLUENTES","i":[["5.2","A empresa monitora e cumpre a vazão outorgada para captação dos recursos hídricos (superficiais e /ou subterrâneos), e as exigências legais para o lançamento de efluentes?","C","O"],["5.3","A empresa possui rede de captação e escoamento (drenagem) e tanques ou bacias de armazenamento de águas pluviais?","C","I"],["5.4","A empresa possui sistemas de tratamento dos efluentes líquidos, compatíveis com a criticidade de seu processo?","C","I"]]},{"n":"PROD. QUÍMICOS","i":[["6.1","A empresa gerencia ou possui o inventário de produtos químicos e materiais perigosos?","D","I"],["6.2","Possui tanques de armazenamento de produtos químicos / resíduos, aereos ou subterrâneos? Há gerenciamento e controle (área de contenção e capacidade das contenções)","C","I"],["6.3","Possui tanques de armazenamento de combustível? Há gerenciamento e controle?","C","I"]]},{"n":"GESTÃO DO RISCO, ATIVOS & PATRIMÔNIO","i":[["7.1","Existem procedimentos para avaliação de impactos ambientais?","D","R"],["7.2","A empresa possui programa e procedimentos de prevenção e de controle de emergências?","D","I"],["7.3","A empresa possui um sistema de segurança e comunicação dos riscos associados ao armazenamento de resíduos?","C","I"],["7.4","A empresa possui um programa / sistema de Manutenção Preditiva / Preventiva / Corretiva para preservação dos ativos?","C","R"],["7.5","A empresa possui uma área, departamento ou empregado específico responsável pela Gestão de Segurança Patrimonial / Empresarial?","C","R"],["7.6","Os profissionais a serviço da Segurança Patrimonial / Empresarial têm disponível os EPIs necessários para o correto exercício da atividade?","C","R"],["7.7","Os profissionais a serviço da Segurança Patrimonial / Empresarial têm postos de trabalho com as condições minímas de instalação necessárias como: água, iluminação, mobiilário, local para refeição, climatização e banheiro?","C","R"],["7.8","Os postos de serviço possuem os equipamentos necessários para o bom exercício da atividade como: rádio, lanterna, telefone e binóculos?","C","R"],["7.9","A empresa possui metodologia definida de abordagem de entrantes pela portaria principal com o uso de sorteadores eletrônicos e bastão detector de metais?","C","R"],["7.10","A empresa possui metodologia definida de rondas com controle digital no entorno do empreendimento seja com bastões eletrônicos ou QR Code?","C","R"]]},{"n":"GESTÃO AMBIENTAL","i":[["8.1","Os empregados da área operacional recebem treinamentos ou capacitação específicos com relação a assuntos ambientais?","D","I"],["8.2","Existe procedimento escrito para investigar e analisar incidentes/acidentes?","D","R"],["8.3","A empresa possui política de SSMA e Qualidade?","D","R"],["8.4","A empresa é certificada (ISO 14000 / ISO 9000 / SASMAQ)","D","R"],["8.5","A empresa possui uma área, departamento ou empregado específico responsável pela Gestão Ambiental?","C","R"],["8.6","Existem procedimentos internos para assegurar a conformidade das condicionantes do processo de licenciamento e outras exigências ambientais, incluindo os prazos para renovação das suas licenças ambientais de operação?","C","I"],["8.7","A empresa possui monitoramento ambiental representativo em relação às suas atividades? Os dados de monitoramento ambiental atendem aos padrões legais aplicáveis?","C","O"]]},{"n":"GERENCIAMENTO RESÍDUOS SÓLIDOS","i":[["9.1","A empresa elaborou o PGRS e submeteu às autoridades competentes?","D","O"],["9.2","A empresa oferece treinamento específico para os funcionários que manuseiam resíduos?","D","O"],["9.3","Fluxograma com destinação dos resíduos recebidos pela Albras","D","O"],["9.4","Licença de operação das empresas receptoras de resíduos da Albras","D","O"],["9.5","Existe controle da destinação de resíduos para empresas licenciadas?","C","I"],["9.6","A empresa possui procedimentos para rastrear os resíduos por ela recebidos, tratados, reprocessados e destinados à disposição final?","C","I"],["9.7","A empresa possui locais específicos para o armazenamento temporário de resíduos recebidos?","C","I"],["9.8","Os resíduos estão armazenados em construções fechadas devidamente impermeabilizadas com cobertura adequada?","C","O"],["9.9","Os resíduos estão armazenados de maneira a não possibilitar a alteração de sua classificação e de forma que sejam minimizados os riscos de danos ambientais?","C","O"],["9.10","Os resíduos classe II não estão armazenados juntamente com resíduos classe I? em face de a possibilidade da mistura ser cacterizada como resíduo perigoso?","C","O"],["9.11","O local de armazenamento de resíduos possui isolamento tal que impeça o acesso de pessoas estranhas?","C","O"],["9.12","O local de armazenamento de resíduos possui sinalização de segurança e de identificação dos resíduos armazenados?","C","O"],["9.13","Os resíduos armazenados possuem medidas que minimizem a ação dos ventos para evitar a poluição do ar por agentes sólidos?","C","O"],["9.14","Possui sistema de retenção de sólidos?","C","O"],["9.15","Para armazenamento de resíduos perigosos: possuem áreas definidas, isoladas e sinalizadas para armazenamento de resíduos compatíveis?","C","O"],["9.16","Para armazenamento de resíduos perigosos: possui iluminação e força, de modo a permitir ação de emergência, mesmo a noite, além de possibilitar uso imediato de equipamentos?","C","O"],["9.17","A empresa possui ou costuma utilizar áreas externas ou filiais para disposição, tratamento, reprocessamento,armazenamento de sucatas e/ou resíduos (outra localidade/endereço)?","C","R"]]},{"n":"CIMENTEIRA","i":[["10.1","Realiza plano e relatório de Teste em Branco?","D","I"],["10.2","Realiza plano e relatório de Teste de Queima - PTQ?","D","I"],["10.3","A empresa encaminha relatórios de auto monitoramento ao Órgão Ambiental com a frequência e a qualidade solicitada?","C","O"],["10.4","É realizado o monitoramento contínuo do forno de clínquer? MP – O2 – SOx – NOX -THC?","C","O"],["10.5","A empresa respeita os limites máximos de emissão atmosférica de MP de 50 mg/Nm3; THC de 39 mg/Nm3; NOx de 800 mg/Nm3; e SOx de 280 mg/Nm3 conforme resolução?","C","O"],["10.6","Os critérios básicos para utilização de resíduos são comprovados com os resultados do plano teste de queima?","C","O"],["10.8","É realizado o monitoramento contínuo do forno de clinquer?","C","O"],["10.9","A empresa realiza treinamento de pessoal periodicamente; relacionado ao processo, manuseio e utilização de resíduos?","C","R"],["10.10","Os resíduos recebidos são analisados e registrados quanto suas propriedades?","C","R"]]},{"n":"INCINERAÇÃO","i":[["11.1","A planta de incineração de resíduos possui instrumentação para controlar a temperatura do forno principal na faixa de 800 a 1.000 ºC e a temperatura do pós-queimador de gases na faixa de 850 a 1.200 ºC?","C","O"],["11.2","A empresa possui responsável técnico para garantir o correto funcionamento do sistema de tratamento térmico?","C","I"],["11.3","A planta de incineração possui o sistema de intertravamento com desligamento automático, para evitar incidentes operacionais e ambientais?","C","I"],["11.4","Os residuos recebidos são documentados por meio de registro dos dados da fonte geradora tais como: data de recebimento, quantidade e classificação quanto ao grupo?","C","I"],["11.5","A empresa possui locais específicos, licenciados e adequados para o armazenamento temporário dos resíduos que serão incinerados, conforme sua classificação?","C","O"],["11.6","O tratamento térmico possui unidades de recepção, armazenamento, alimentação, tratamento das emissões de gases e partículas, tratamento de efluentes líquidos, tratamento das cinzas e escórias?","C","I"],["11.7","Possui plano de contingência visando identificar as respostas para um conjunto de situações de emergência?","C","I"],["11.8","A empresa monitora a taxa de eficiência de destruição e remoção (EDR) de 99% definido no teste de queima?","C","O"]]},{"n":"RECICLAGEM DE PNEUS","i":[["12.1","A empresa realiza anualmente o Cadastro dos pontos de coleta de pneumáticos?","C","I"],["12.2","Possui plano de gerenciamento para coleta, armazenamento e destinação dos pneus - PGP?","C","I"],["12.3","Armazena os pneus de forma adequada, em lascas ou picados?","C","I"],["12.4","Cumpre o prazo máximo de 12 meses de armazenamento dos pneus?","C","O"],["12.5","A empresa possui Cadastro Técnico Federal - CTF junto ao IBAMA?","C","O"],["12.6","Realiza comprovação anual junto ao IBAMA sobre a destinação dos pneus?","C","O"],["12.7","A empresa garante o armazenamento temporário de pneus garantindo a prevenção de danos ambientais e de saúde pública?","C","R"],["12.8","Mantém os pneus em local coberto?","C","O"],["12.9","Os dados de monitoramento ambiental atendem aos requisitos legais aplicáveis?","C","O"],["12.10","A empresa realiza o tratamento dos pneus com inseticidas para controle de proliferação de insetos?","C","R"],["12.11","A empresa realizou a adesão ao Termo de Compromisso de Logística Reversa (TCLR)?","C","I"]]},{"n":"REEE","i":[["13.1","A empresa possui Plano de Gerenciamento de REEE e o apresenta ao Ibama?","C","O"],["13.2","A empresa está cadastrada ao Órgão Ambiental competente?","C","O"],["13.3","A empresa cria pontos de coleta?","C","R"],["13.4","A empresa realizou a adesão ao Termo de Compromisso de Logística Reversa (TCLR)?","C","I"],["13.5","Os fornos de fundição e recuperação de Pb possuem sistemas adequados para o controle e monitoramento das emissões atmosféricas?","C","I"],["13.6","A empresa possui sistemas compatíveis e adequados para o tratamento dos efluentes gerados na estocagem de insumos, metalurgia e fabricação de novas baterias?","C","I"],["13.7","A empresa possui locais específicos, licenciados e adequados para o armazenamento temporário de insumos químicos, conforme sua classificação, e de baterias de Pb-ácido a serem reprocessadas?","C","O"],["13.8","A empresa possui rastreabilidade do recebimento das baterias e dos resíduos gerados em todas as atividades do reprocessamento de baterias Pb-ácido, incluindo-se as escórias?","C","I"]]},{"n":"COMPOSTAGEM","i":[["14.1","A empresa garante o período termofílico mínimo para redução de patogênicos?","C","I"],["14.2","A temperatura é medida e registrada ao menos 1 vez ao dia?","C","I"],["14.3","A empresa encaminha os compostos de forma adequada quando não for possível o reprocessamento?","C","R"],["14.4","O processo de fabricação de composto orgânico possui os estágios de separação e triagem de contaminantes (plásticos, metais, vidros, entulhos)?","C","R"],["14.5","A área de cura e armazenamento do composto orgânico são dotados de piso impermeabilizado, cobertura, iluminação e ventilação naturais?","C","I"],["14.6","A empresa possui locais específicos, licenciados e adequados para o armazenamento temporário dos resíduos orgânicos que serão reprocessados, conforme sua classificação?","C","O"],["14.7","Foi verificada a presença de vetores (moscas, ratos) de forma significativa no interior da usina de compostagem de resíduos orgânicos e nas áreas contíguas à mesma (raio de 50 m de distância)?","C","I"],["14.8","A empresa possui sistemas específicos para o tratamento ou destinação do chorume e dos efluentes gerados nas suas atividades?","C","I"]]},{"n":"RERREFINO","i":[["15.1","A empresa realiza a separação dos óleos lubrificantes não rerrefinados?","C","I"],["15.2","A empresa emite Certificado de Coleta e Recebimento a cada aquisição?","C","I"],["15.3","A empresa realizou a adesão ao Termo de Compromisso de Logística Reversa (TCLR)?","C","I"],["15.4","Autorização da ANP para coleta de óleo lubrificante usado.","C","O"],["15.5","A empresa possui locais específicos, licenciados e adequados para o armazenamento temporário dos resíduos de óleo lubrificante usado, produtos acabados e insumos químicos, conforme sua classificação?","C","O"]]},{"n":"ATERRO CLASSE IIA E IIB","i":[["16.1","A empresa adota procedimentos para caracterização e/ou investigação de solo e águas subterrâneas para avaliar possíveis alterações da qualidade do solo, compatíveis com a criticidade de seu processo?","C","I"],["16.2","São realizados, periódica ou continuamente, os monitoramentos da qualidade do solo e/ou da água subterrânea?","C","I"],["16.3","A empresa possui alguma área declarada como suspeita de contaminação e/ou declarada como contaminada (sob investigação e/ou sob intervenção)?","C","I"],["16.4","Há revestimento e/ou impermeabilização das células?","C","I"],["16.5","Há controle de infiltração de água de chuva?","C","I"],["16.6","Existe controle geotécnico do aterro com análise de estabilidade e determinação do fator de segurança?","C","I"],["16.7","A empresa possui sistemática compactação e recobrimento diário dos resíduos?","C","I"],["16.8","As células do aterro são gerenciadas com base em sua capacidade, número e vida útil?","C","R"],["16.9","Há projetos de expansão do aterro em andamento?","C","R"],["16.10","Há projetos de recuperação da área destinada ao aterro?","C","R"],["16.11","Há geração de energia elétrica partir a partir do biogás do aterro sanitário?","C","R"],["16.12","A empresa possui procedimento para formação dos maciços, considerando a cota máxima, o controle das dimensões e inclinações dos taludes e bermas?","C","I"],["16.13","Foi verificada a presença de vetores (moscas, ratos) de forma significativa no aterro e nas áreas contíguas à mesma (raio de 50 m de distância)?","C","I"],["16.14","As vias internas de acesso para a frente de operação do aterro possuem evidências de contaminação?","C","I"],["16.15","O aterro de codisposição de resíduos possui rede de captação e escoamento (drenagem), e tanques ou bacias de armazenamento de águas pluviais?","C","I"]]},{"n":"ATERRO CLASSE I","i":[["17.1","A empresa adota procedimentos para caracterização e/ou investigação de solo e águas subterrâneas para avaliar possíveis alterações da qualidade do solo, compatíveis com a criticidade de seu processo?","C","I"],["17.2","São realizados, periódica ou continuamente, os monitoramentos da qualidade do solo e/ou da água subterrânea?","C","I"],["17.3","A empresa possui alguma área declarada como suspeita de contaminação e/ou declarada como contaminada (sob investigação e/ou sob intervenção)?","C","I"],["17.4","Há revestimento e/ou impermeabilização das células?","C","I"],["17.5","Há controle de infiltração de água de chuva?","C","I"],["17.6","Existe controle geotécnico do aterro com análise de estabilidade e determinação do fator de segurança?","C","I"],["17.7","A empresa possui sistemática compactação e recobrimento diário dos resíduos?","C","I"],["17.8","As células do aterro de resíduos perigosos são impermeabilizadas e possuem dreno de fundo para identificação de possíveis vazamentos? As células são específicas para cada tipo de resíduo (ex. hospitalar e químico)?","C","O"],["17.9","As células do aterro são gerenciadas com base em sua capacidade, número e vida útil?","C","R"],["17.10","Há projetos de expansão do aterro em andamento?","C","R"],["17.11","Há projetos de recuperação da área destinada ao aterro?","C","R"],["17.12","Há geração de energia elétrica partir a partir do biogás do aterro sanitário?","C","R"],["17.13","A empresa possui procedimento de controle e monitoramento geotécnico para formação dos maciços, considerando a cota máxima, o controle das dimensões e inclinações dos taludes e bermas?","C","O"],["17.14","A empresa possui processo adequado de pré-tratamento para os resíduos perigosos semissólidos antes da codisposição no aterro?","C","I"],["17.15","Foi verificada a presença de vetores (moscas, ratos) de forma significativa no aterro e nas áreas contíguas à mesma (raio de 50 m de distância)?","C","I"],["17.16","As vias internas de acesso para a frente de operação do aterro possuem evidências de contaminação?","C","I"],["17.17","O aterro de codisposição de resíduos perigosos possui rede de captação e escoamento (drenagem) e tanques ou bacias de armazenamento de águas pluviais?","C","I"]]},{"n":"BORRA DE ALUMÍNIO","i":[["18.1","A empresa recebe sucatas ocas de fontes externas e/ou desconhecidas?","C","I"],["18.2","O leito do forno é drenado antes da fusão dos sólidos?","C","O"],["18.3","O forno apresenta-se seco antes da fusão?","C","O"],["18.4","A formação do leito seco é com sucata interna?","C","I"],["18.5","As sucatas externas e/ou de fonte desconhecida são carregadas no topo?","C","I"],["18.6","A sucata armazenada está livre de formatos ocos compactados favorecendo o aprisionamento da umidade?","C","I"],["18.7","As sucatas de fontes externas são pré-aquecidas antes do carregamento?","C","I"],["18.8","A empresa possui área de armazenamento controlada e livre de umidade?","C","I"],["18.9","A carga do forno ou a sucata armazenada está livre de latas, cavacos, panelas, carcaças de motor, blocos de motor e peças de pequenas dimensões na sucata armazenado ou na carga do forno?","C","I"],["18.10","A sucata armazenada está livre de lixo e umidade?","C","I"],["18.11","A sucata armazenada está isenta de outros metais não ferrosos?","C","I"],["18.12","A sucata armazenada está isenta de indícios de nitrato de amônio, sulfato de amônio e fosfato de amônio?","C","I"],["18.13","A sucata está isenta de ferrugem e sais higroscópicos?","C","I"],["18.14","O descarregamento é feito com Empilhadeira?","C","R"],["18.15","As cargas recebidas apresentam-se enlonadas?","C","I"],["18.16","Há sistema implementado para registrar e reportar todos os seguintes dados: Natureza, origem e quantidade do material processado, quantidade de metal recuperado, natureza e quantidade de resíduos sólidos e subprodutos gerados, análises laboratoriais dos resíduos sólidos, disposição final dos resíduos sólidos","C","R"],["18.17","A borra é processada separadamente por fornecedor e o resíduo gerado / metal recuperado são mantidos separados e identificados?","C","I"],["18.18","Os resíduos do processamento de borra são destinados para aterro industrial?","C","R"],["18.19","Todo o resíduo de borra é caracterizado para disposição e enviados para locais apropriados?","C","I"],["18.20","A empresa possui pórtico de detecção de radioatividade?","C","R"]]},{"n":"TRANSPORTE, ARMAZENAMENTO, REPROCESSAMENTO E COMERCIALIZAÇÃO DE PRODUTOS PERIGOSOS E NÃO PERIGOSOS","i":[["19.1","A empresa possui Autorização ou Licença Ambiental / Estadual para transporte de produtos perigosos?","D","O"],["19.2","A empresa possui ápolice de seguro contra danos ambientais?","D","O"],["19.3","Os motoristas possuem MOPP (Movimentação Operacional de Produtos Perigosos)?","D","O"],["19.4","A empresa possui o CIV e o CIPP para seus veículos e equipamentos?","D","O"],["19.5","A empresa informou ao DNIT o fluxo de transporte de produtos perigosos conforme legislação específica?","D","O"],["19.6","Autorização Ambiental de Transporte Interestadual de Produtos Perigosos – IBAMA.","D","O"],["19.7","A empresa realiza a inspeção das cargas? Onde é feita a inspeção?","C","O"],["19.8","A empresa tem controle sobre o número de multas e acidentes de trânsito no último ano?","C","R"],["19.9","Em caso de acidente com o transporte há pessoa responsável para fazer o contato com as autoridades locais?","C","R"],["19.10","A empresa realiza inspeção nos veículos antes e após as viagens?","C","O"],["19.11","A empresa possui entrepostos para transferência de cargas?","C","R"],["19.12","Quais tipos de resíduos a empresa transporta? Estão comtemplados na licença.","C","R"],["19.13","Quantos motoristas próprios e terceiros a empresa possui?","C","R"],["19.14","Os veículos utilizados pela empresa apresentam boas condições de manutenção e limpeza?","C","R"],["19.15","Quanto tempo de experiência apresentam os motoristas da empresa? Possui idade mínima para exercer a função?","C","I"],["19.16","Os motoristas recebem treinamentos em: direção defensiva, legislação de trânsito, EPI, primeiros socorros, contenção de vazamentos e atendimento de emergências?","C","I"],["19.17","Há registros das reclamações dos motoristas e clientes?","C","R"],["19.18","A empresa realiza avaliação de desempenho dos motoristas?","C","R"],["19.19","O veículo apresenta os equipamentos de segurança básicos como: calços, jogo ferramentas, cones para sinalização (4) e conjunto emergência?","C","I"],["19.20","Com qual frequência é realizada as manutenções preventivas? Onde são realizadas ( oficina da empresa ou externa)?","C","R"],["19.21","Há critérios para substituição dos pneus? Quais são?","C","I"],["19.22","As vias internas da empresa usadas para o tráfego e para a movimentação de resíduos estão livres de contaminação?","C","O"],["19.23","A empresa possui locais específicos, licenciados e adequados para o armazenamento de produtos perigosos?","C","O"]]}]};
+const TIPO={O:{n:'Obrigatório',ref:1},I:{n:'Importante',ref:.8},R:{n:'Recomendável',ref:.4}};
+const ITEMS=[];
+const STAGES={pre:{n:'Pré-homologação',secs:[]},doc:{n:'Documental',secs:[]},campo:{n:'Campo',secs:[]}};
+DATA.pre.forEach(s=>{const sec={n:s.n,items:[]};s.i.forEach(([c,d,,t])=>{const it={key:'P|'+c,cod:c,desc:d,t,stage:'pre',sec:s.n};ITEMS.push(it);sec.items.push(it)});STAGES.pre.secs.push(sec)});
+DATA.completo.forEach(s=>{const sd={n:s.n,items:[]},sc={n:s.n,items:[]};s.i.forEach(([c,d,v,t])=>{const st=v==='D'?'doc':'campo';const it={key:'C|'+c,cod:c,desc:d,t,stage:st,sec:s.n};ITEMS.push(it);(st==='doc'?sd:sc).items.push(it)});if(sd.items.length)STAGES.doc.secs.push(sd);if(sc.items.length)STAGES.campo.secs.push(sc)});
+const BYKEY=Object.fromEntries(ITEMS.map(i=>[i.key,i]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const SL={A:'Atende',N:'Não atende',X:'Não aplica'};
+
+let db=null,sample=null,downloads=null,local=false;
+let evs={};let cur=null;let stage='pre';let filt='all';let scope='completo';let qtxt='';
+
+function newEv(){return{id:uid(),empresa:'',cnpj:'',atividade:'',avaliador:'',data:today(),marks:{},docs:[],created:Date.now(),updated:Date.now()}}
+function mk(k){return cur.marks[k]||(cur.marks[k]={s:'',o:''})}
+
+/* ---------- scoring (igual à aba 4 da planilha) ---------- */
+const FX={O:[.2,.1],I:[.4,.2],R:[.5,.3]};
+function riskOf(t,res){const g=Math.round((1-res)*1e9)/1e9,[a,m]=FX[t];return g>a?'Alto':g>m?'Médio':g>0?'Baixo':'Controlado'}
+const MAT={Alto:{Alto:'MUITO ALTO',Médio:'ALTO',Baixo:'ALTO',Controlado:'ALTO'},Médio:{Alto:'ALTO',Médio:'ALTO',Baixo:'MÉDIO',Controlado:'MÉDIO'},Baixo:{Alto:'MÉDIO',Médio:'MÉDIO',Baixo:'BAIXO',Controlado:'BAIXO'},Controlado:{Alto:'BAIXO',Médio:'BAIXO',Baixo:'BAIXO',Controlado:'CONTROLADO'}};
+const REC={'MUITO ALTO':'Verificar potencial estratégico e desenvolver plano de ação para redução do risco, se aplicável.','ALTO':'Verificar potencial estratégico · desenvolvimento a médio prazo · visitas frequentes.','MÉDIO':'Desenvolver plano de ação · visitas regulares.','BAIXO':'Desenvolver plano de ação · visitas regulares.','CONTROLADO':'Parceria imediata.'};
+function score(items){
+  const r={};let pend=0;
+  for(const t of 'OIR'){const its=items.filter(i=>i.t===t);const na=its.filter(i=>cur.marks[i.key]?.s==='X').length;const at=its.filter(i=>cur.marks[i.key]?.s==='A').length;const den=its.length-na;const res=den<1?1:at/den;r[t]={tot:its.length,na,at,den,res,risk:riskOf(t,res)}}
+  pend=items.filter(i=>!cur.marks[i.key]?.s).length;
+  const ana=MAT[r.O.risk][r.I.risk];
+  const q=ana==='MUITO ALTO'?'NÃO QUALIFICADA':ana==='CONTROLADO'?'QUALIFICADA':'QUALIFICADA COM RESTRIÇÕES';
+  return{r,pend,ana,q};
+}
+function scopeItems(sc){return ITEMS.filter(i=>sc==='completo'?i.stage!=='pre':i.stage===sc)}
+
+/* ---------- render ---------- */
+function renderList(){
+  const sel=$('evList');const arr=Object.values(evs).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  sel.innerHTML=arr.map(e=>`<option value="${esc(e.id)}">${esc(e.empresa||'Sem nome')} · ${esc(e.data||'')}</option>`).join('');
+  if(cur)sel.value=cur.id;
+}
+function renderMeta(){for(const f of ['empresa','cnpj','atividade','avaliador','data'])$('m_'+f).value=cur[f]||''}
+function renderTabs(){
+  const st=Object.entries(STAGES).map(([k,s],i)=>{const its=ITEMS.filter(x=>x.stage===k);const done=its.filter(x=>cur.marks[x.key]?.s).length;const p=Math.round(done/its.length*100);return`<button role="tab" data-st="${k}" aria-selected="${k===stage}"><span class="n ${done===its.length?'done':''}">${done===its.length?'✓':i+1}</span><span class="nm"><span class="lg">${s.n}</span><span class="sh2" style="display:none">${k==="pre"?"Pré":s.n}</span></span><span class="pg"><i><b style="width:${p}%"></b></i>${done}/${its.length}</span></button>`});
+  st.push(`<button role="tab" data-st="painel" aria-selected="${stage==='painel'}"><span class="n">4</span><span class="nm">Painel</span><span class="pg">Análise visual</span></button>`);
+  st.push(`<button role="tab" data-st="parecer" aria-selected="${stage==='parecer'}"><span class="n ${cur.parecer?'done':''}">${cur.parecer?'✓':5}</span><span class="nm">Parecer</span><span class="pg">${cur.parecer?'Gerado':'Ao final'}</span></button>`);
+  $('tabs').innerHTML=st.join('');
+}
+function renderResult(){
+  const {r,pend,ana,q}=score(scopeItems(scope));
+  $('vQ').textContent=q;$('vChip').textContent='Risco '+ana.toLowerCase();$('vR').textContent=REC[ana];
+  $('verdict').dataset.q=q==='QUALIFICADA'?'ok':q==='NÃO QUALIFICADA'?'bad':'mid';
+  $('vLab').textContent='Grau de qualificação · '+(scope==='completo'?'documental + campo':scope==='doc'?'documental':'campo');
+  $('vWarn').textContent=pend?`${pend} itens ainda sem avaliação contam como “não atende”. O resultado muda conforme você avança.`:'';
+  const col={Alto:'#c42d1c',Médio:'#f59e0b',Baixo:'#e0b400',Controlado:'#15803d'};
+  $('resBody').innerHTML='OIR'.split('').map(t=>{const x=r[t];const p=Math.round(x.res*100);return`<div class="krow"><div><span class="t">${TIPO[t].n}</span><span class="rk ${x.risk}">${x.risk}</span><div class="d">${x.at} atende de ${x.den} aplicáveis${x.na?' · '+x.na+' não aplicam':''} · peso ${TIPO[t].ref*100}%</div></div><div class="v">${p}%</div><div class="bar"><i style="width:${p}%;background:${col[x.risk]}"></i><b style="left:${(1-FX[t][0])*100}%" title="Abaixo daqui o risco é alto"></b></div></div>`}).join('');
+  const pre=ITEMS.filter(i=>i.stage==='pre');const pn=pre.filter(i=>cur.marks[i.key]?.s==='N');const pp=pre.filter(i=>!cur.marks[i.key]?.s).length;
+  $('preQ').textContent=pn.length?'NÃO QUALIFICADA':pp?'Em andamento':'QUALIFICADA';
+  $('preQ').style.color=pn.length?'var(--bad)':pp?'':'var(--ok)';
+  $('preTxt').textContent=pn.length?'Não atende: '+pn.map(i=>i.cod).join(', '):pp?pp+' de '+pre.length+' itens pendentes':'Todos os itens avaliados';
+  renderTabs();if(stage!=='parecer'&&stage!=='painel')renderNav();
+}
+function itemHTML(it){
+  const m=cur.marks[it.key]||{};const sg=m.sug;
+  let sug='';
+  if(sg&&!sg.done){sug=`<div class="sug"><div><strong>Sugestão: ${esc(SL[sg.s]||'Inconclusivo')}</strong></div>${sg.obs?`<div>${esc(sg.obs)}</div>`:''}<div class="acts2">${SL[sg.s]?`<button data-act="sok" data-k="${it.key}">Aplicar</button>`:''}<button data-act="sno" data-k="${it.key}">Descartar</button></div></div>`}
+  return`<div class="it" id="it_${esc(it.key)}" data-s="${m.s||''}"><div><div class="cod">${esc(it.cod)}</div><span class="tp ${it.t}" title="${TIPO[it.t].n} (${TIPO[it.t].ref*100}%)">${TIPO[it.t].n.slice(0,5)}.</span></div>
+  <div class="desc">${esc(it.desc)}</div>
+  <div class="opts" role="group" aria-label="Avaliação do item ${esc(it.cod)}">${['A','N','X'].map(s=>`<button data-act="set" data-k="${it.key}" data-s="${s}" aria-pressed="${m.s===s}">${s==='X'?'N/A':s==='N'?'Não atende':'Atende'}</button>`).join('')}</div>
+  <textarea class="obs${m.o?' has':''}" data-k="${it.key}" rows="1" placeholder="+ Observação / evidência">${esc(m.o||'')}</textarea>${sug}</div>`;
+}
+function visible(it){
+  const m=cur.marks[it.key]||{};
+  if(filt==='pend'&&m.s)return false;if(filt==='N'&&m.s!=='N')return false;
+  if(qtxt&&!(it.desc+' '+it.cod+' '+it.sec).toLowerCase().includes(qtxt))return false;return true;
+}
+function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+function renderNav(){
+  if(!STAGES[stage])return;
+  $('nav').innerHTML=STAGES[stage].secs.map((sec,si)=>{const done=sec.items.filter(i=>cur.marks[i.key]?.s).length;const p=Math.round(done/sec.items.length*100);return`<a href="#sec_${si}" data-si="${si}"><span>${esc(sec.n.charAt(0)+sec.n.slice(1).toLowerCase())}<em>${done}/${sec.items.length}</em></span><i><b style="width:${p}%"></b></i></a>`}).join('');
+}
+function renderItems(){
+  const pv=stage==='parecer',pn=stage==='painel';$('evalView').hidden=pv||pn;$('parView').hidden=!pv;$('panView').hidden=!pn;if(pn)renderPanel();if(pv||pn)return;
+  const out=STAGES[stage].secs.map((sec,si)=>{const its=sec.items.filter(visible);if(!its.length)return'';const allNA=sec.items.every(i=>cur.marks[i.key]?.s==='X');const done=sec.items.filter(i=>cur.marks[i.key]?.s).length;
+    return`<section class="card sec" id="sec_${si}"><div class="sh"><h3>${esc(sec.n)}<span class="cnt">${done}/${sec.items.length}</span></h3><button data-act="secna" data-si="${si}">${allNA?'Desfazer “não se aplica”':'Seção não se aplica'}</button></div>${its.map(itemHTML).join('')}</section>`}).join('');
+  $('items').innerHTML=out||'<div class="card empty">Nenhum item neste filtro.</div>';
+  document.querySelectorAll('#items textarea.obs').forEach(t=>{if(t.value)grow(t)});
+  renderNav();
+}
+function refreshItem(k){const el=document.getElementById('it_'+k);const it=BYKEY[k];if(!el)return;if(it.stage!==stage||!visible(it)){renderItems();return}const sec=STAGES[stage].secs.find(x=>x.items.includes(it));const c=el.closest('.sec')?.querySelector('.cnt');if(sec&&c)c.textContent=sec.items.filter(i=>cur.marks[i.key]?.s).length+'/'+sec.items.length;const tmp=document.createElement('div');tmp.innerHTML=itemHTML(it);const n=tmp.firstElementChild;el.replaceWith(n);const t=n.querySelector('textarea');if(t.value)grow(t)}
+function renderAll(){renderList();renderMeta();renderResult();renderItems();$('parTxt').value=cur.parecer||''}
+
+/* ---------- persistence ---------- */
+let saveT=null,saving=false,again=false;
+function touch(){cur.updated=Date.now();$('saveSt').textContent='Salvando…';clearTimeout(saveT);saveT=setTimeout(save,700)}
+async function save(){
+  if(saving){again=true;return}saving=true;
+  const ev=JSON.parse(JSON.stringify(cur));
+  try{if(db)await db.doc('avaliacoes/'+ev.id).set(ev);else{localStorage.setItem('hom_evs',JSON.stringify(evs))}$('saveSt').textContent=local?'Salvo neste navegador':'Salvo'}
+  catch(e){$('saveSt').textContent='Erro ao salvar — tente de novo';console.error(e)}
+  saving=false;if(again){again=false;save()}
+  renderList();
+}
+async function init(){
+  try{const raw=localStorage.getItem('hom_evs');if(raw)evs=JSON.parse(raw)||{}}catch(e){}
+  cur=Object.values(evs).sort((a,b)=>b.updated-a.updated)[0]||newEv();evs[cur.id]=cur;
+  renderAll();
+  const c=window.claude;
+  if(c?.use){
+    c.use('sample').then(s=>{sample=s});
+    c.use('downloads').then(d=>{downloads=d});
+    c.use('db').then(d=>{
+      if(!d){local=true;$('saveSt').textContent='Salvando só neste navegador';return}
+      db=d;let first=true;const tm=setTimeout(()=>{if(first)$('saveSt').textContent='Carregando avaliações demorou — tente recarregar'},10000);
+      db.collection('avaliacoes').onSnapshot(snap=>{
+        if(snap.metadata?.fromCache&&!snap.docs.length&&first)return;
+        clearTimeout(tm);const seen={};
+        snap.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()));seen[v.id]=1;if(cur&&v.id===cur.id&&(saving||saveT&&cur.updated>v.updated))return;evs[v.id]=v;if(cur&&v.id===cur.id)cur=v});
+        if(first){first=false;const keep=cur;const anyMarks=Object.keys(keep.marks).length||keep.empresa;if(!seen[keep.id]&&!anyMarks){delete evs[keep.id];cur=Object.values(evs).sort((a,b)=>b.updated-a.updated)[0];if(!cur){cur=newEv();evs[cur.id]=cur}}else if(!seen[keep.id])touch();renderAll();$('saveSt').textContent='Salvo'}
+        else{renderList()}
+      },err=>{$('saveSt').textContent='Sem acesso ao banco — salvando neste navegador';db=null;local=true});
+    });
+  }else{local=true}
+}
+
+/* ---------- events ---------- */
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const k=b.dataset.k;
+  if(b.dataset.act==='set'){const m=mk(k);m.s=m.s===b.dataset.s?'':b.dataset.s;m.by='user';if(m.sug)m.sug.done=true;touch();refreshItem(k);renderResult()}
+  if(b.dataset.act==='sok'){const m=mk(k);m.s=m.sug.s;m.by='user';if(m.sug.obs)m.o=m.o&&!m.o.includes(m.sug.obs)?m.o+'\n'+m.sug.obs:m.sug.obs;m.sug.done=true;touch();refreshItem(k);renderResult()}
+  if(b.dataset.act==='sno'){const m=mk(k);m.sug.done=true;touch();refreshItem(k)}
+  if(b.dataset.act==='secna'){const sec=STAGES[stage].secs[+b.dataset.si];const all=sec.items.every(i=>cur.marks[i.key]?.s==='X');sec.items.forEach(i=>{const m=mk(i.key);if(all){if(m.s==='X')m.s=''}else if(!m.s||m.s==='X'){m.s='X';m.by='user'}});touch();renderItems();renderResult()}
+});
+$('items').addEventListener('input',e=>{if(e.target.matches('textarea.obs')){mk(e.target.dataset.k).o=e.target.value;e.target.classList.toggle('has',!!e.target.value);grow(e.target);touch()}});
+$('nav').addEventListener('click',e=>{const a=e.target.closest('a[data-si]');if(!a)return;e.preventDefault();document.getElementById('sec_'+a.dataset.si)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-st]');if(!b)return;stage=b.dataset.st;renderTabs();renderItems();const y=document.querySelector('.steps').offsetTop;if(scrollY>y)scrollTo({top:y})});
+$('fbar').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#fbar button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderItems()});
+$('q').addEventListener('input',e=>{qtxt=e.target.value.trim().toLowerCase();renderItems()});
+$('scope').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;setScope(b.dataset.sc)});
+$('pscope').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(b)setScope(b.dataset.sc)});
+function setScope(v){scope=v;document.querySelectorAll('#scope button,#pscope button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sc===v));renderResult();if(stage==='painel')renderPanel()}
+for(const f of ['empresa','cnpj','atividade','avaliador','data'])$('m_'+f).addEventListener('input',e=>{cur[f]=e.target.value;touch()});
+$('evList').addEventListener('change',e=>{cur=evs[e.target.value];renderAll()});
+$('btnNew').addEventListener('click',()=>{cur=newEv();evs[cur.id]=cur;stage='pre';renderAll();touch();$('m_empresa').focus()});
+let delArm=0;
+$('btnDel').addEventListener('click',async()=>{
+  const b=$('btnDel');if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='Confirmar exclusão?';setTimeout(()=>b.textContent='Excluir',4000);return}
+  b.textContent='Excluir';const id=cur.id;delete evs[id];try{if(db)await db.doc('avaliacoes/'+id).delete();else localStorage.setItem('hom_evs',JSON.stringify(evs))}catch(e){}
+  cur=Object.values(evs).sort((a,b)=>b.updated-a.updated)[0];if(!cur){cur=newEv();evs[cur.id]=cur}renderAll();
+});
+
+/* ---------- painel visual ---------- */
+function stackHTML(its){
+  const c={A:0,N:0,X:0,P:0};its.forEach(i=>{c[cur.marks[i.key]?.s||'P']++});const n=its.length||1;
+  const lab={A:'Atende',N:'Não atende',X:'Não aplica',P:'Pendente'};
+  return{c,html:'<div class="st">'+['A','N','X','P'].filter(k=>c[k]).map(k=>{const w=c[k]/n*100;return`<i class="c-${k}" style="flex:0 0 calc(${w}% - 2px)" title="${lab[k]}: ${c[k]} de ${its.length} (${Math.round(w)}%)">${w>=7?c[k]:''}</i>`}).join('')+'</div>'};
+}
+function renderPanel(){
+  $('pStages').innerHTML=Object.entries(STAGES).map(([k,s])=>{const its=ITEMS.filter(i=>i.stage===k);const {c,html}=stackHTML(its);const den=its.length-c.X;return`<div class="sb"><span class="nm">${s.n}</span>${html}<span class="pc" title="% atende sobre aplicáveis">${den?Math.round(c.A/den*100):100}%</span></div>`}).join('');
+  const its=scopeItems(scope);const bySec={};its.forEach(i=>(bySec[i.sec]=bySec[i.sec]||[]).push(i));
+  const rows=[],na=[];
+  for(const [n,a] of Object.entries(bySec)){const {c,html}=stackHTML(a);const den=a.length-c.X;if(!den){na.push(n);continue}rows.push({n,html,p:c.A/den,nc:c.N})}
+  rows.sort((a,b)=>a.p-b.p||b.nc-a.nc);
+  const cap=t=>t.charAt(0)+t.slice(1).toLowerCase();
+  $('pSecs').innerHTML=rows.map(r=>`<div class="sb"><span class="nm" title="${esc(r.n)}">${esc(cap(r.n))}</span>${r.html}<span class="pc">${Math.round(r.p*100)}%</span></div>`).join('')||'<p class="muted">Nenhuma seção aplicável.</p>';
+  $('pNA').textContent=na.length?'Não se aplicam: '+na.map(cap).join(' · '):'';
+  const x=score(its);const L=['Alto','Médio','Baixo','Controlado'];const cls={'MUITO ALTO':'MA','ALTO':'A','MÉDIO':'M','BAIXO':'B','CONTROLADO':'C'};
+  let h='<div class="h"></div>'+L.map(o=>`<div class="h">O: ${o==='Controlado'?'Contr.':o}</div>`).join('');
+  for(const i of L){h+=`<div class="h" style="text-align:right">I: ${i==='Controlado'?'Contr.':i}</div>`;for(const o of L){const v=MAT[o][i];const me=x.r.O.risk===o&&x.r.I.risk===i;h+=`<div class="cell lv-${cls[v]}${me?' me':''}" title="Obrigatório ${o} × Importante ${i} = ${v}"><span class="fl">${v.charAt(0)+v.slice(1).toLowerCase()}</span><span class="ab">${v==='CONTROLADO'?'Contr.':v==='MUITO ALTO'?'M. alto':v.charAt(0)+v.slice(1).toLowerCase()}</span></div>`}}
+  $('pMx').innerHTML=h;$('pMxTxt').textContent=x.ana.charAt(0)+x.ana.slice(1).toLowerCase()+' · '+x.q.toLowerCase();
+  const nc=its.filter(i=>cur.marks[i.key]?.s==='N');
+  $('pTiles').innerHTML='OIR'.split('').map(t=>`<div class="tile ${t}"><b>${nc.filter(i=>i.t===t).length}</b><span class="small muted">${TIPO[t].n}</span></div>`).join('');
+  const ord={O:0,I:1,R:2};
+  $('pNC').innerHTML=nc.sort((a,b)=>ord[a.t]-ord[b.t]).map(i=>`<button data-go="${esc(i.key)}"><strong>${esc(i.cod)}</strong><span>${esc(i.desc)}</span><small>${esc(TIPO[i.t].n)} · ${esc(STAGES[i.stage].n)}${cur.marks[i.key].o?' · '+esc(cur.marks[i.key].o):''}</small></button>`).join('')||'<p class="muted" style="margin:0">Nenhuma não conformidade marcada neste escopo.</p>';
+}
+$('pNC').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;const it=BYKEY[b.dataset.go];stage=it.stage;filt='all';qtxt='';$('q').value='';document.querySelectorAll('#fbar button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));renderTabs();renderItems();document.getElementById('it_'+it.key)?.scrollIntoView({block:'center'})});
+
+/* ---------- parecer ---------- */
+const pct=x=>Math.round(x*100)+'%';
+function fatos(){
+  const sc=scopeItems('completo').filter(i=>cur.marks[i.key]?.s);
+  const temCampo=ITEMS.some(i=>i.stage==='campo'&&cur.marks[i.key]?.s&&cur.marks[i.key].s!=='X');
+  const temDoc=ITEMS.some(i=>i.stage==='doc'&&cur.marks[i.key]?.s&&cur.marks[i.key].s!=='X');
+  const esc2=temDoc&&temCampo?'completo':temCampo?'campo':'doc';
+  const x=score(scopeItems(esc2));
+  const nao=ITEMS.filter(i=>cur.marks[i.key]?.s==='N').map(i=>({etapa:STAGES[i.stage].n,cod:i.cod,tipo:TIPO[i.t].n,req:i.desc,obs:cur.marks[i.key].o||''}));
+  const atende=ITEMS.filter(i=>cur.marks[i.key]?.s==='A'&&cur.marks[i.key].o).map(i=>({etapa:STAGES[i.stage].n,cod:i.cod,req:i.desc,obs:cur.marks[i.key].o}));
+  const naSec=[];Object.values(STAGES).forEach(st=>st.secs.forEach(sec=>{if(sec.items.every(i=>cur.marks[i.key]?.s==='X'))naSec.push(st.n+' – '+sec.n)}));
+  const pend=Object.fromEntries(Object.entries(STAGES).map(([k,st])=>[st.n,ITEMS.filter(i=>i.stage===k&&!cur.marks[i.key]?.s).length]));
+  return{esc2,x,nao,atende,naSec,pend,pre:$('preQ').textContent};
+}
+function modelo(){
+  const f=fatos(),x=f.x,L=[];
+  const escN=f.esc2==='completo'?'documental e de campo':f.esc2==='campo'?'de campo':'documental';
+  L.push('PARECER TÉCNICO – QUALIFICAÇÃO AMBIENTAL DE PROPONENTE À DESTINAÇÃO FINAL DE RESÍDUOS','');
+  L.push('Empresa: '+(cur.empresa||'—')+(cur.cnpj?' | CNPJ: '+cur.cnpj:''));
+  L.push('Atividade / destinação: '+(cur.atividade||'—'));
+  L.push('Avaliador(a): '+(cur.avaliador||'—')+' | Data: '+(cur.data?cur.data.split('-').reverse().join('/'):'—'),'');
+  L.push('1. OBJETIVO','Registrar o resultado da avaliação '+escN+' da proponente, conforme o Check List de Avaliação de Risco – Critério de Homologação Albras (versão Agosto/2024).','');
+  L.push('2. PRÉ-HOMOLOGAÇÃO','Resultado: '+f.pre+'.','');
+  L.push('3. RESULTADO DA AVALIAÇÃO '+escN.toUpperCase());
+  for(const t of 'OIR'){const r=x.r[t];L.push('- '+TIPO[t].n+': '+pct(r.res)+' de atendimento ('+r.at+' de '+r.den+' itens aplicáveis) – risco '+r.risk.toLowerCase()+'.')}
+  L.push('- Análise de risco: '+x.ana+'.','- Grau de qualificação: '+x.q+'.','');
+  L.push('4. NÃO CONFORMIDADES');
+  if(!f.nao.length)L.push('Não foram identificadas não conformidades.');
+  else f.nao.forEach(n=>L.push('- '+n.cod+' ('+n.tipo+', '+n.etapa+') – '+n.req.replace(/[.?\s]*$/,'.')+(n.obs?' Evidência: '+n.obs:'')));
+  L.push('');
+  if(f.naSec.length){L.push('5. ESCOPO NÃO APLICÁVEL','Seções consideradas não aplicáveis à atividade da proponente: '+f.naSec.join('; ')+'.','')}
+  const pp=Object.entries(f.pend).filter(([,n])=>n).map(([k,n])=>k+': '+n);
+  if(pp.length){L.push((f.naSec.length?'6':'5')+'. PENDÊNCIAS DE AVALIAÇÃO','Itens ainda não avaliados (contam como não atendidos no cálculo): '+pp.join('; ')+'.','')}
+  L.push('CONCLUSÃO E RECOMENDAÇÃO');
+  L.push('Com base nos critérios avaliados, a proponente '+(cur.empresa||'')+' foi considerada '+x.q+', com análise de risco '+x.ana+'. Recomendação: '+REC[x.ana]+(f.nao.length?' As não conformidades listadas devem ser tratadas por meio de plano de ação com responsáveis e prazos, e evidenciadas antes da próxima avaliação.':''));
+  return L.join('\n');
+}
+async function gerarParecer(){
+  const b=$('btnPar');const base=modelo();
+  if(!sample){$('parTxt').value=base;cur.parecer=base;touch();renderTabs();$('parNote').textContent='Parecer gerado a partir das suas marcações. Edite o que precisar.';return}
+  b.disabled=true;b.textContent='Escrevendo…';$('parNote').textContent='Redigindo o parecer com base na sua avaliação…';
+  const f=fatos();
+  const p=`Você é especialista em meio ambiente da Albras e redige pareceres técnicos de homologação de empresas proponentes à destinação final de resíduos.
+Reescreva o rascunho abaixo como um parecer técnico formal, claro e objetivo, em português do Brasil.
+Regras:
+- Use SOMENTE os fatos do rascunho e dos dados. Não invente documentos, números, datas ou constatações.
+- Mantenha a estrutura numerada, o resultado, o grau de qualificação e a análise de risco exatamente como estão.
+- Na seção de não conformidades, agrupe por tema e explique de forma breve o impacto de cada uma (ex.: risco legal, ambiental, operacional), sem exagerar.
+- Se houver observações positivas relevantes nos itens atendidos, cite as principais em um parágrafo "Pontos atendidos" logo após o resultado (máximo 6).
+- Conclusão com recomendação conforme a Metodologia e, se houver não conformidades, as ações esperadas da proponente.
+- Texto puro, sem markdown, sem asteriscos.
+
+RASCUNHO:
+${base}
+
+ITENS ATENDIDOS COM OBSERVAÇÃO:
+${f.atende.slice(0,60).map(a=>a.cod+' ('+a.etapa+') '+a.req+' — '+a.obs).join('\n')||'(nenhum)'}`;
+  try{const r=await sample(p,{modelTier:'complex',onText:({text})=>{$('parTxt').value=text}});$('parTxt').value=r.text;cur.parecer=r.text;touch();renderTabs();$('parNote').textContent='Parecer pronto. Revise e edite o que precisar — ele fica salvo nesta avaliação.'}
+  catch(e){$('parTxt').value=base;cur.parecer=base;touch();renderTabs();$('parNote').textContent=e?.code==='rate_limited'?'Limite de uso da IA atingido; gerei o parecer padrão a partir das suas marcações.':'Gerei o parecer padrão a partir das suas marcações.'}
+  b.disabled=false;b.textContent='Gerar parecer';
+}
+$('btnPar').addEventListener('click',gerarParecer);
+$('parTxt').addEventListener('input',e=>{cur.parecer=e.target.value;touch()});
+$('btnCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('parTxt').value);$('btnCopy').textContent='Copiado'}catch(e){$('parTxt').select();$('btnCopy').textContent='Selecionado – use Ctrl+C'}setTimeout(()=>$('btnCopy').textContent='Copiar',2500)});
+
+/* ---------- exportar Excel ---------- */
+$('btnExport').addEventListener('click',async()=>{
+  const b=$('btnExport');b.textContent='Gerando…';
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.utils.book_new();
+    const head=[['Empresa',cur.empresa],['CNPJ',cur.cnpj],['Atividade',cur.atividade],['Avaliador(a)',cur.avaliador],['Data',cur.data],[]];
+    for(const [k,s] of Object.entries(STAGES)){
+      const rows=[['Seção','Item','Requisito','Classificação','Não aplica','Não atende','Atende','Pont.','Observações','Marcado por']];
+      s.secs.forEach(sec=>sec.items.forEach(i=>{const m=cur.marks[i.key]||{};rows.push([sec.n,i.cod,i.desc,i.t,m.s==='X'?'X':'',m.s==='N'?'X':'',m.s==='A'?'X':'',m.s==='A'?1:m.s==='N'?0:m.s==='X'?'na':'nd',m.o||'',m.s?(m.by==='ia'?'IA':'Avaliador'):''])}));
+      const ws=XLSX.utils.aoa_to_sheet(head.concat(rows));ws['!cols']=[{wch:26},{wch:7},{wch:70},{wch:8},{wch:9},{wch:10},{wch:8},{wch:6},{wch:60},{wch:11}];
+      XLSX.utils.book_append_sheet(wb,ws,s.n.slice(0,30));
+    }
+    const R=[['Resultado','Escopo','Obrigatório %','Risco O','Importante %','Risco I','Recomendável %','Risco R','Análise de risco','Grau de qualificação','Pendentes']];
+    for(const sc of ['doc','campo','completo']){const x=score(scopeItems(sc));R.push(['',sc==='doc'?'Documental':sc==='campo'?'Campo':'Completo',x.r.O.res,x.r.O.risk,x.r.I.res,x.r.I.risk,x.r.R.res,x.r.R.risk,x.ana,x.q,x.pend])}
+    R.push([],['Pré-homologação',$('preQ').textContent,$('preTxt').textContent]);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(head.concat(R)),'Resultado');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet((cur.parecer||modelo()).split('\n').map(l=>[l])),'Parecer');
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    const name='Homologacao '+(cur.empresa||'proponente').replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,40)+' '+(cur.data||today())+'.xlsx';
+    if(downloads){await downloads.save({filename:name,data:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
+    else if(!window.claude){const u=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    else{$('saveSt').textContent='Download não disponível nesta visualização'}
+  }catch(e){$('saveSt').textContent='Exportação cancelada ou com erro'}
+  b.textContent='Exportar Excel';
+});
+
+addEventListener('claude:export',e=>e.detail.setRows('#items',ITEMS.map(i=>{const m=cur.marks[i.key]||{};return{'Etapa':STAGES[i.stage].n,'Seção':i.sec,'Item':i.cod,'Requisito':i.desc,'Classificação':i.t,'Avaliação':SL[m.s]||'Pendente','Observações':m.o||''}})));
+
+init();
+}
+</script>
+</body>
+</html>

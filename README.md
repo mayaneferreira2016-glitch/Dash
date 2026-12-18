@@ -71,3 +71,18 @@ Enquete anônima em formato de urna: cada pessoa vota uma vez, ninguém vê quem
 - A planilha guarda só o código da votação e a opção, em posição aleatória: sem nome, e-mail ou horário.
 - A contagem por opção só é enviada pela planilha depois da revelação.
 - O "um voto por pessoa" é controlado por navegador. Quem trocar de aparelho ou limpar os dados do navegador consegue votar de novo.
+
+---
+
+# Checklist de Homologação Ambiental
+
+App de checklist para qualificação ambiental de proponentes à destinação final de resíduos (critérios Albras, versão Agosto/2024), em cinco etapas: pré-homologação, avaliação documental, avaliação de campo, painel visual e parecer técnico.
+
+**Ver o app:** https://mayaneferreira2016-glitch.github.io/Dash/homologacao-ambiental/
+
+- Cada requisito é marcado como Atende, Não atende ou Não aplica, com observação.
+- O risco é calculado pela Metodologia: % de não atendimento por classificação (Obrigatório, Importante, Recomendável) e Matriz de Risco Obrigatório × Importante, que define o grau de qualificação.
+- O painel mostra o andamento por etapa, o atendimento por seção, a matriz de risco e as não conformidades.
+- O parecer é gerado a partir das marcações e pode ser editado; a planilha completa sai em Excel.
+
+Nesta cópia do GitHub as avaliações ficam salvas só no navegador de quem usa, e o parecer sai no modelo padrão. A versão com salvamento compartilhado e parecer redigido por IA é mantida no Claude.
