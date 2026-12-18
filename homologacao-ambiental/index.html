@@ -70,6 +70,7 @@ input,select,textarea{font-size:16px;border:1px solid var(--ln);border-radius:10
 .dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin-top:16px}
 @media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
 .verdict{border-radius:16px;padding:22px 24px;background:var(--yel);color:#101418;display:flex;flex-direction:column;gap:6px}
+.verdict[data-q=none]{background:var(--pn);color:var(--ink);border:2px dashed var(--ln)}.verdict[data-q=none] .chip{display:none}
 .verdict[data-q=ok]{background:#15803d;color:#fff}.verdict[data-q=bad]{background:#c42d1c;color:#fff}
 .verdict .lab{font-size:13px;font-weight:700;opacity:.85}
 .verdict .q{font-size:clamp(30px,4.4vw,44px);font-weight:800;line-height:1.02}
@@ -313,13 +314,19 @@ function renderTabs(){
   $('tabs').innerHTML=st.join('');
 }
 function renderResult(){
-  const {r,pend,ana,q}=score(scopeItems(scope));
+  const sIt=scopeItems(scope);const {r,pend,ana,q}=score(sIt);
+  const nada=!sIt.some(i=>cur.marks[i.key]?.s);
+  $('vLab').textContent='Grau de qualificação · '+(scope==='completo'?'documental + campo':scope==='doc'?'documental':'campo');
+  if(nada){$('vQ').textContent='Aguardando avaliação';$('verdict').dataset.q='none';$('vR').textContent='Marque os itens do checklist para calcular o risco e o grau de qualificação.';$('vWarn').textContent='';
+    $('resBody').innerHTML='OIR'.split('').map(t=>`<div class="krow"><div><span class="t">${TIPO[t].n}</span><div class="d">Sem itens avaliados · peso ${TIPO[t].ref*100}%</div></div><div class="v muted">—</div><div class="bar"></div></div>`).join('');
+  }else{
   $('vQ').textContent=q;$('vChip').textContent='Risco '+ana.toLowerCase();$('vR').textContent=REC[ana];
   $('verdict').dataset.q=q==='QUALIFICADA'?'ok':q==='NÃO QUALIFICADA'?'bad':'mid';
   $('vLab').textContent='Grau de qualificação · '+(scope==='completo'?'documental + campo':scope==='doc'?'documental':'campo');
   $('vWarn').textContent=pend?`${pend} itens ainda sem avaliação contam como “não atende”. O resultado muda conforme você avança.`:'';
   const col={Alto:'#c42d1c',Médio:'#f59e0b',Baixo:'#e0b400',Controlado:'#15803d'};
   $('resBody').innerHTML='OIR'.split('').map(t=>{const x=r[t];const p=Math.round(x.res*100);return`<div class="krow"><div><span class="t">${TIPO[t].n}</span><span class="rk ${x.risk}">${x.risk}</span><div class="d">${x.at} atende de ${x.den} aplicáveis${x.na?' · '+x.na+' não aplicam':''} · peso ${TIPO[t].ref*100}%</div></div><div class="v">${p}%</div><div class="bar"><i style="width:${p}%;background:${col[x.risk]}"></i><b style="left:${(1-FX[t][0])*100}%" title="Abaixo daqui o risco é alto"></b></div></div>`}).join('');
+  }
   const pre=ITEMS.filter(i=>i.stage==='pre');const pn=pre.filter(i=>cur.marks[i.key]?.s==='N');const pp=pre.filter(i=>!cur.marks[i.key]?.s).length;
   $('preQ').textContent=pn.length?'NÃO QUALIFICADA':pp?'Em andamento':'QUALIFICADA';
   $('preQ').style.color=pn.length?'var(--bad)':pp?'':'var(--ok)';
@@ -430,10 +437,10 @@ function renderPanel(){
   const cap=t=>t.charAt(0)+t.slice(1).toLowerCase();
   $('pSecs').innerHTML=rows.map(r=>`<div class="sb"><span class="nm" title="${esc(r.n)}">${esc(cap(r.n))}</span>${r.html}<span class="pc">${Math.round(r.p*100)}%</span></div>`).join('')||'<p class="muted">Nenhuma seção aplicável.</p>';
   $('pNA').textContent=na.length?'Não se aplicam: '+na.map(cap).join(' · '):'';
-  const x=score(its);const L=['Alto','Médio','Baixo','Controlado'];const cls={'MUITO ALTO':'MA','ALTO':'A','MÉDIO':'M','BAIXO':'B','CONTROLADO':'C'};
+  const x=score(its);const vazio=!its.some(i=>cur.marks[i.key]?.s);const L=['Alto','Médio','Baixo','Controlado'];const cls={'MUITO ALTO':'MA','ALTO':'A','MÉDIO':'M','BAIXO':'B','CONTROLADO':'C'};
   let h='<div class="h"></div>'+L.map(o=>`<div class="h">O: ${o==='Controlado'?'Contr.':o}</div>`).join('');
-  for(const i of L){h+=`<div class="h" style="text-align:right">I: ${i==='Controlado'?'Contr.':i}</div>`;for(const o of L){const v=MAT[o][i];const me=x.r.O.risk===o&&x.r.I.risk===i;h+=`<div class="cell lv-${cls[v]}${me?' me':''}" title="Obrigatório ${o} × Importante ${i} = ${v}"><span class="fl">${v.charAt(0)+v.slice(1).toLowerCase()}</span><span class="ab">${v==='CONTROLADO'?'Contr.':v==='MUITO ALTO'?'M. alto':v.charAt(0)+v.slice(1).toLowerCase()}</span></div>`}}
-  $('pMx').innerHTML=h;$('pMxTxt').textContent=x.ana.charAt(0)+x.ana.slice(1).toLowerCase()+' · '+x.q.toLowerCase();
+  for(const i of L){h+=`<div class="h" style="text-align:right">I: ${i==='Controlado'?'Contr.':i}</div>`;for(const o of L){const v=MAT[o][i];const me=!vazio&&x.r.O.risk===o&&x.r.I.risk===i;h+=`<div class="cell lv-${cls[v]}${me?' me':''}" title="Obrigatório ${o} × Importante ${i} = ${v}"><span class="fl">${v.charAt(0)+v.slice(1).toLowerCase()}</span><span class="ab">${v==='CONTROLADO'?'Contr.':v==='MUITO ALTO'?'M. alto':v.charAt(0)+v.slice(1).toLowerCase()}</span></div>`}}
+  $('pMx').innerHTML=h;$('pMxTxt').textContent=vazio?'Aguardando avaliação':x.ana.charAt(0)+x.ana.slice(1).toLowerCase()+' · '+x.q.toLowerCase();
   const nc=its.filter(i=>cur.marks[i.key]?.s==='N');
   $('pTiles').innerHTML='OIR'.split('').map(t=>`<div class="tile ${t}"><b>${nc.filter(i=>i.t===t).length}</b><span class="small muted">${TIPO[t].n}</span></div>`).join('');
   const ord={O:0,I:1,R:2};
