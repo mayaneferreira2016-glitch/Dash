@@ -1,6 +1,6 @@
 # Painel Top Priority 2026
 
-Painel de gerenciamento das ações Top Priority 2026 por gerência: situação atual, evolução previsto x realizado, evolução mês a mês e lista de ações.
+Apresentação executiva das ações Top Priority 2026 por gerência: resumo, previsto x realizado, situação por gerência, ritmo mensal, atrasos e adiamentos, próximos vencimentos e lista de ações. Setas do teclado trocam de slide; **Apresentar** abre em tela cheia e **Salvar em PDF** imprime um slide por página.
 
 **Ver o painel:** https://mayaneferreira2016-glitch.github.io/Dash/
 
@@ -15,13 +15,14 @@ Painel de gerenciamento das ações Top Priority 2026 por gerência: situação 
 ## Como atualizar
 
 Substitua `top_priority_2026.csv` mantendo as colunas
-`gerencia;top_priority;caso;frente;acao;responsavel;unidade;prazo;status;concluido` (datas em AAAA-MM-DD ou DD/MM/AAAA).
+`gerencia;top_priority;caso;frente;acao;responsavel;unidade;prazo;status;concluido;prazo_anterior` (datas em AAAA-MM-DD ou DD/MM/AAAA). Quando um prazo mudar no Synergi, guarde o prazo da base anterior em `prazo_anterior`. Atualize também o mês da base em `data-base`, no `index.html`.
 
 ## Regras de cálculo
 
 - Gerência = título do Top Priority (ex.: `TOP PRIORITY - HSS` → HSS).
 - Ação concluída = coluna `concluido` preenchida; no prazo quando a conclusão é até o prazo.
 - Atrasada = em aberto com prazo anterior à data em que o painel é aberto.
+- Reprogramada = em aberto com `prazo_anterior` antes do prazo atual (comparação desde a base de 01/12/2026).
 - Previsto acumulado = ações com prazo até o mês; realizado acumulado = ações concluídas até o mês.
 
 ---
