@@ -111,7 +111,7 @@ function build() {
   const out = [], slide = (h, sub, body, cls = '') => out.push(`<section class="s ${cls}" aria-label="Slide ${out.length + 1}"><div class="hd"><h2><span>${h}</span></h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${body}<div class="ft"><span>Top Priority 2026${st.g ? ', ' + esc(st.g) : ''}. Fonte: ${esc(FONTE)}. Posição em ${fmt(hoje)}</span><span class="num">${out.length + 1}</span></div></section>`);
 
   // 1. capa
-  out.push(`<section class="s cover" aria-label="Capa"><p class="k">RELATÓRIO EXECUTIVO</p><h1>Top Priority 2026</h1><p class="r">${st.g ? 'Resultados: ' + esc(st.g) : 'Resultados das ações de segurança por gerência'}</p><p class="d">${mes[0].toUpperCase() + mes.slice(1)} de ${hoje.slice(0, 4)}</p><p class="f">Posição em ${fmt(hoje)}. Fonte: ${esc(FONTE)}</p><img src="marca/logo.jpg" alt="Albras"></section>`);
+  out.push(`<section class="s cover" aria-label="Capa"><p class="k">RELATÓRIO EXECUTIVO</p><h1>Top Priority 2026</h1><p class="r">${st.g ? 'Resultados: ' + esc(st.g) : 'Resultados das ações de segurança por gerência'}</p><p class="d">${mes[0].toUpperCase() + mes.slice(1)} de ${hoje.slice(0, 4)}</p><p class="f">Posição em ${fmt(hoje)}. Fonte: ${esc(FONTE)}</p><p class="au"><b>Mayane Ferreira</b><br>Analista de Qualidade - PMO HSE</p><img src="marca/logo.jpg" alt="Albras"></section>`);
 
   // 2. resumo
   const pa = [], pb = [], pc = [];
