@@ -1,6 +1,6 @@
 # Painel Top Priority 2026
 
-Apresentação executiva das ações Top Priority 2026 por gerência: resumo, previsto x realizado, situação por gerência, ritmo mensal, atrasos e adiamentos, próximos vencimentos e lista de ações. Setas do teclado trocam de slide; **Apresentar** abre em tela cheia e **Salvar em PDF** imprime um slide por página.
+Apresentação executiva das ações Top Priority 2026 por gerência: resumo, previsto x realizado, situação por gerência, ritmo mensal, atrasos e adiamentos, próximos vencimentos e lista de ações. Setas do teclado trocam de slide; peças, cartões, barras e números abrem a lista das ações, e o número do caso abre no Synergi; **Apresentar** abre em tela cheia e **Salvar em PDF** imprime um slide por página.
 
 **Ver o painel:** https://mayaneferreira2016-glitch.github.io/Dash/
 
