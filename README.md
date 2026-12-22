@@ -15,8 +15,11 @@ Apresentação executiva das ações Top Priority 2026 por gerência: resumo, pr
 
 ## Como atualizar
 
-Substitua `top_priority_2026.csv` mantendo as colunas
-`gerencia;top_priority;caso;frente;acao;responsavel;unidade;prazo;status;concluido;prazo_anterior` (datas em AAAA-MM-DD ou DD/MM/AAAA). Quando um prazo mudar no Synergi, guarde o prazo da base anterior em `prazo_anterior`. Atualize também o mês da base em `data-base`, no `index.html`.
+Com a exportação "TOP PRIORITY" do Synergi (`.xlsx`) e a data em que ela foi salva:
+
+`python3 -I atualizacao/atualizar_top_priority.py ARQUIVO.xlsx AAAA-MM-DD`
+
+O script atualiza `top_priority_2026.csv` e a data da base, guarda o prazo anterior das ações adiadas, troca nomes por iniciais e recusa arquivo parcial. Use `--testar` para ver o que mudaria sem gravar.
 
 ## Regras de cálculo
 
