@@ -10,6 +10,7 @@ Apresentação executiva das ações Top Priority 2026 por gerência: resumo, pr
 | --- | --- |
 | `index.html` | Página do painel. |
 | `painel.js` | Lê o CSV, calcula os indicadores e desenha o painel. |
+| `marca/` | Faixa, capa e logotipos do modelo de apresentação da Albras. |
 | `top_priority_2026.csv` | Dados das ações (separador `;`, UTF-8). Responsáveis identificados por iniciais. |
 
 ## Como atualizar
