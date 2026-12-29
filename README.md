@@ -91,3 +91,13 @@ App de checklist para qualificação ambiental de proponentes à destinação fi
 - O parecer é gerado a partir das marcações e pode ser editado; a planilha completa sai em Excel.
 
 Nesta cópia do GitHub as avaliações ficam salvas só no navegador de quem usa, e o parecer sai no modelo padrão. A versão com salvamento compartilhado e parecer redigido por IA é mantida no Claude.
+
+---
+
+# Gestão da Gerência de Meio Ambiente
+
+Plataforma da carteira de atividades da equipe: gráficos de rotina e de frentes por pessoa, filtros por colaborador, cargo e frente, situação do cadastro, catálogo editável e histórico de alterações. O controle de entregas (tarefas, prazos, calendário e desempenho) pode ser ativado nos ajustes.
+
+**Código:** `gestao-meio-ambiente/index.html`
+
+O app funciona dentro do Claude, onde ficam salvos os dados da equipe. Esta pasta guarda só o código: não contém nomes, cargos nem atividades, e a página aberta pelo GitHub não mostra dados.
